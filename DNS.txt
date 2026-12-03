@@ -1,0 +1,142 @@
+﻿Luna
+* Wofür steht die Abkürzung (DNS, DHCP ...)?
+* Was leistet der Dienst?
+* Welche technischen Vorausetzung (TCP, UPD, Ports)?
+* Welches verwendete Protokoll, Protokolle?
+* Welches ist die technische Dokumentation (z.B. RFC)?
+* Was sind die wichtigsten Produkte (open source , kostenpflichtig)?
+* IT Sicherheit, verschlüsselung Anfragen, angriffsziel (mim)
+Eine kleine Geschichte von DNS
+Vor DNS wurde die Aufgabe, Namen zu Adressen aufzulösen, zentral von dem Network Information Center (NIC) ausgefüllt. Diese hatte eine Datei (HOST.txt), die mit allen hosts im gesamten Internet über FTP geteilt wurde. Wenn eine neue Version der HOST.txt verteilt werden sollte, ist die Bandbreite, die benötigt wird, proportional zu dem Quadrat der Anzahl an Hosts gestiegen. Auch wenn man mehrere Level von FTP zur Verbreitung nutzt, ist die Bandbreite des NIC Hosts stark belastet. Mit dem explosiven Zuwachs an hosts wurde klar, dass dieses System nicht nachhaltig ist. Es gab verschiedene Vorschläge für ein neues System und alle hatten eins gemeinsam: ein hierarchischer Namensraum, in der die Hierarchie grob mit Organisationsstruktur zusammenhängt, in der verschiedene Hierarchie-Level mit “.” getrennt werden. 
+Quelle: https://www.rfc-editor.org/rfc/rfc1034.txt
+<IP> <Name> <Alias> <Alias>
+
+
+Grundlagen: 
+* Domain Name System
+* Warum? Namen besser merkbar als IP-Adressen, IP keine GEO Information
+* Nicht 1:1 zuordnung zwischen Server und domainname (2 domains, eine IP) auch andersrum
+* Strukturiert Namen, teilt Namen zu
+* Auflösung in beide Richtungen
+* Aufteilung des Namensraum in Ebenen
+* Komponenten
+   * Nameserver (auflösen von Namen), viele Name -> ein DNS Server
+   * Namensraum (wie ein Baum)
+   * Resolver (teil des OS) (abstraktion für Apps)
+* Verteiltes System
+
+
+Quelle: https://youtu.be/3KCWrFLfM8w?si=T_ymcSXvBenOvPsw
+
+
+
+
+
+
+________________
+
+
+Lukas
+
+
+* Fünf Verständnisfragen mit Lösungen für die anderen.
+* Erläutern der einzelnen Typen von DNS Einträgen:
+   * A              a host address
+   * CNAME   identifies the canonical name of an alias
+   * HINFO     identifies the CPU and OS used by a host
+   * MX           identifies a mail exchange for the domain.
+   * NS           the authoritative name server for the domain
+   * PTR         a pointer to another part of the domain name space
+   * SOA         identifies the start of a zone of authority
+* Einrichtung von einem DNS server
+* Einrichtung von DNS Resolution auf einem Endgerät
+
+
+DNS Eintragstypen 
+
+
+Setting up a DNS Service on a Cisco Router
+
+
+Configuring the use of a DNS server on a Windows Computer
+
+
+
+
+
+
+
+
+________________
+
+
+Henrik
+* Wie funktioniert der Dienst?
+* Was ist eine Resolver
+   * Iterativ und rekursiv 
+* Aufgabe der “hosts” Datei im OS
+* Was ist ein Wildcard Eintrag.
+
+
+
+
+
+
+
+
+________________
+
+
+Ekaterina
+* Hierachische Struktur des DNS Namensraums mit Erklärung eines Beispiels / Aufbau von DNS Namen
+Das Domain Name System (DNS) basiert auf einem hierearchisch aufgebauten DNS-Namensraum. Dieser organisiert Domainnamen in mehreren Ebenen. Die einzelnen Bestandteile eines Domainnamens werden als Labels bezeichnet und durch Punkte voneinander getrennt. Die Hierarchie beginnt mit der Root-Domain als oberster Ebene. Darunter befinden sich die Top-Levels-Domains. 
+Die Position eines Namens innerhalb dieser Hierarchie lässt sich beispielsweise anhand des Domainnamens www.support.example.de erläutern. 
+Die Root-Domain bildet die oberste Ebene und wird durch den abschließenden Punkt dargestellt. 
+Unmittelbar darunter befindet sich die Top-Level-Domain de. 
+example bildet die darunterliegende Second-Level-Domain. 
+Die Bezeichnung support stellt eine weitere untergeordnete Domain und somit eine Subdomain von example.de dar. 
+www bezeichnet in diesem Beispiel den Host innerhalb dieser Domainstruktur.[a]
+Ein Domainname wird hinsichtlich seiner Hierarchie von rechts nach links betrachtet. Die rechts liegenden Bestandteile repräsentieren die höheren Ebenen des DNS-Namensraums, während die weiter links liegenden Labels zunehmend spezifische Bereiche oder Hosts bezeichnen. Dadurch kann die Position eines Namens innerhalb des gesamten DNS-Namensraums eindeutig beschrieben werden 
+
+
+* Wieso spricht man bei DNS von einer Baumstruktur
+Baumstruktur des DNS-Namensraums
+Der DNS-Namensraum wird als Baumstruktur bezeichnet, da die einzelnen Ebenen hierarchisch miteinander verbunden sind und sich in weitere untergeordnete Bereiche verzweigen können. Ausgangspunkt des Baumes ist die Root-Domain. Unterhalb dieser befinden sich die verschiedenen Top-Level-Domains. Eine Top-Level-Domain kann wiederum zahlreiche Domains enthalten, die ihrerseits in weitere Subdomains unterteilt werden können. 
+
+
+* Was ist ein FQDN
+FQDN (Fully Qualified Domain Name) - Это полный адрес компьютера или интернет хостинга в системе доменных имён (DNS). FQDN представляет собой уникальную текстовую метку, которая позволяет однозначно идентифицировать ресурс в глобальной сети. 
+Структура полного доменного имени
+Корневой домен. [b]Верхняя часть дерева, представляющая неименованный уровень; Иногда он отображается как две пустые кавычки (""), указывающие значение NULL. При использовании в доменном имени DNS оно указывается конечным периодом (.) для обозначения того, что имя находится на корневом или самом высоком уровне иерархии домена.[c]
+Домен верхнего уровня (Top-Level Domain, TLD). Имя, используемое для указания страны или региона или типа организации с помощью имени.
+TLD может быть двух типов: 
+географического — указывает принадлежность домена к той или иной территории, обычно состоит из двух букв.
+административного — указывает тип организации, обычно состоит из трех букв. 
+
+
+
+
+FQDN-Aufbau: 
+
+
+  
+[d]
+
+
+
+
+* Was sind Root-Server
+Die Root-Server stellen DNS-Informationen der Root-Zone bereit und bilden damit einen Bestandteil der technischen Infrastruktur an der Spitze der DNS-Hierarchie. Die Root-Zone enthält insbesondere Informationen darüber, welche Nameserver für die jeweiligen Top-Level-Domains zuständig sind. Root-Server enthalten daher nicht die IP-Adressen sämtlicher Hosts oder Webseiten des Internets.
+ Bei einer DNS-Namensauflösung können die Informationen der Root-Zone genutzt werden, um die Suche in Richtung der zuständigen Top-Level-Domain fortzusetzen. Für einen Namen innerhalb der Top-Level-Domain .de liefern die Root-Server dementsprechend die notwendigen Informationen über die für diese Top-Level-Domain zuständigen Nameserver. Die eigentlichen Informationen über einen konkreten Host befinden sich auf nachgeordneten Ebenen des DNS-Systems. [e]
+
+
+* Erläutern Sie die Begriffe Top_Level Domain, Sub Domain, hostname
+
+
+
+
+[a]https://yandex.cloud/ru/docs/glossary/fqdn?utm_referrer=about%3Ablank
+[b]https://yandex.cloud/ru/docs/glossary/fqdn?utm_referrer=about%3Ablank
+[c]https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture
+[d]https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/
+[e]https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf

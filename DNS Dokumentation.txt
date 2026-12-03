@@ -1,0 +1,134 @@
+﻿Dokument:         
+https://docs.google.com/document/d/1nNNpMshdiTs9cZUzgY07qlOi4xiXoHd9c9OWaX20vj8/edit?usp=sharing
+
+
+
+
+
+
+Hallo
+Moin
+Привет!
+Grüß Gott
+Servus
+
+
+Рекурсивный резолвер, 
+Локальный кэш, 
+Корневые серверы, 
+Сервер TLD, 
+Авторитетный сервер
+
+
+Ich übersetze alles später
+
+
+Was ist DNS? 
+Domain Name System (DNS) - система, позволяющая преобразовывать имена хостов (компьютера или устройства) в IP-адреса. 
+
+
+В Системе доменных имён существует дерево серверов DNS, каждый из которых отвечает за некоторую часть пространства доменных имён, которые называются зоной. 
+
+
+Wie funktioniert das? 
+Процесс работы начинается с отправки устройством запроса на ближайший DNS сервер (рекурсивный резолвер). Сервер возвращает запрос браузеру, если знает нужный IP адрес.
+
+
+Eigenschaften
+DNS обладает следующими характеристиками: 
+1. Иерархическая структура.
+Все узлы объединены в дерево, и каждый узел может самостоятельно определять работу нижестоящих узлов, или делегировать их другим узлам.
+Иерархия DNS включает несколько уровней:
+Корневые серверы: Находятся на вершине иерархии и являются точкой для всех DNS запросов. Корневые серверы содержат информацию о TLD и направляют запросы к соответствующим серверам.
+Top-Level Domain (TLD):  
+
+
+2. 
+
+
+
+
+
+
+
+Luna: Grundlagen, Geschichte (Luna)
+Person 2: Henrik
+Lukas: Einrichtung (Router, Client) 
+Person 4: Ekaterina
+
+
+Zu erläuternde Begriffe:
+* Wofür steht die Abkürzung (DNS, DHCP ...)?
+* Was leistet der Dienst?
+* Welche technischen Vorausetzung (TCP, UPD, Ports)?
+* Welches verwendete Protokoll, Protokolle?
+* Welches ist die technische Dokumentation (z.B. RFC)?
+* Was sind die wichtigsten Produkte (open source , kostenpflichtig)?
+* Wie funktioniert der Dienst?
+* Fünf Verständnisfragen mit Lösungen für die anderen.
+* Hierachische Struktur des DNS Namensraums mit Erklärung eines Beispiels / Aufbau von DNS Namen
+* Wieso spricht man bei DNS von einer Baumstruktur
+* Was ist ein FQDN
+* Was sind Root-Server
+* Was ist eine Resolver
+* Erläutern Sie die Begriffe Top_Level Domain, Sub Domain, hostname
+* Aufgabe der “hosts” Datei im OS
+* Erläutern der einzelnen Typen von DNS Einträgen:
+   * A              a host address
+   * CNAME   identifies the canonical name of an alias
+   * HINFO     identifies the CPU and OS used by a host
+   * MX           identifies a mail exchange for the domain.
+   * NS           the authoritative name server for the domain
+   * PTR         a pointer to another part of the domain name space
+   * SOA         identifies the start of a zone of authority
+* Was ist ein Wildcard Eintrag.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Anforderungskriterien
+-> FAQ
+-> One Pager
+-> kleines Quiz du den Inhalt der Texte
+-> Ein durchgehendes Design
+-> Simple Clever Lernflow von 0 auf 100
+
+
+Eine kleine Geschichte von DNS
+Vor DNS wurde die Aufgabe Host Namen zu Adressen aufzulösen zentral von dem Network Information Center (NIC) ausgefüllt. Diese hatte eine Datei (HOST.txt), die mit allen hosts im gesamten Internet über FTP geteilt wurde. Wenn eine neue Version der HOST.txt verteilt werden sollte, ist die Bandbreite, die benötigt wird, proportional zu dem Quadrat der Anzahl an Hosts gestiegen. Auch wenn man mehrere Level von FTP zur Verbreitung benutzt, ist die Bandbreite des NIC hosts stark belastet. Mit dem explosiven Zuwachs an hosts wurde klar, dass dieses System nicht nachhaltig ist. Es gab verschiedene Vorschläge für ein neues System und alle hatten sie eins gemeinsam: ein hierarchischer Namensraum, in der die Hierarchie grob mit Organisationsstruktur zusammenhängt in der verschiedene hierarchie Level mit “.” getrennt werden.

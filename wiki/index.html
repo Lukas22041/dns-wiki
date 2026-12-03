@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>DNS-Wiki | Domain Name System</title>
+<!--
+  BEARBEITUNGSHINWEISE
+  - Jedes Kapitel ist ein <section class="chapter accent-X" id="...">. Die Farbe kommt aus accent-1 bis accent-6.
+  - Jeder Unterpunkt ist ein <div class="subsection" id="..."> mit einer <h3>-Überschrift.
+    Das Inhaltsverzeichnis links und die Kapitelnummern werden automatisch erzeugt.
+  - Platzhalter: <p class="platzhalter">Platzhalter</p> einfach durch eigenen Text ersetzen.
+  - Querverweise: <a href="#resolver">Resolver</a> (Ziel ist die id eines Unterpunkts oder Kapitels).
+  - Quellenverweise: <sup><a href="#q1">[1]</a></sup>, die Quelle steht im Kapitel "Quellen" mit id="q1".
+  - Noch nicht übersetzte Texte haben die Klasse "uebersetzen" und lang="ru". Nach dem Übersetzen
+    beides entfernen, dann verschwindet auch die Markierung.
+  - Bilder liegen im Ordner "bilder" neben dieser Datei. <figure class="float-right"> stellt ein Bild
+    rechts neben den Text, class="zoom" am <img> macht es per Klick vergrößerbar.
+-->
+<style>
+  :root {
+    --bg: #eef1f5;
+    --paper: #ffffff;
+    --text: #202122;
+    --muted: #54595d;
+    --line: #dadde3;
+    --link: #3366cc;
+    --accent-1: #2f6fd0;
+    --accent-2: #0f8a7e;
+    --accent-3: #c27c0e;
+    --accent-4: #7a4fc2;
+    --accent-5: #c2414b;
+    --accent-6: #3d8b37;
+    --font-text: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-head: "Linux Libertine", "Georgia", "Times", serif;
+    --font-mono: Consolas, "Courier New", monospace;
+    --sidebar-width: 280px;
+    --radius: 3px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    --gap: clamp(14px, 2.5vw, 40px);
+    --gap-y: clamp(10px, 1.2vw, 18px);
+    margin: 0;
+    padding: var(--gap-y) var(--gap);
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  /* Dekorativer Hintergrund, nur außerhalb des Seiten-Containers sichtbar */
+  .bg-pattern { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .bg-pattern svg { width: 100%; height: 100%; }
+
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Seiten-Container: steht immer mit Abstand im Fenster, der Inhalt scrollt darin */
+  .page {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    max-width: 1400px;
+    min-width: 960px;
+    height: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    /* Trennlinie zwischen Inhaltsleiste und Inhalt, oben und unten etwas eingerückt */
+    background: linear-gradient(#dfe2e7, #dfe2e7) no-repeat var(--sidebar-width) 28px / 1px calc(100% - 56px), var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(30, 40, 60, .07);
+  }
+
+  /* Scrollbereiche mit Schatten oben/unten, sobald dort Inhalt verdeckt ist (Klassen setzt das Script) */
+  .scroll-area { position: relative; min-height: 0; }
+  .scroll-area > .scroller { height: 100%; overflow-y: auto; }
+  .scroll-area::before, .scroll-area::after {
+    content: "";
+    position: absolute; left: 0; right: 0;
+    height: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+    z-index: 2;
+  }
+  .scroll-area::before { top: 0; background: linear-gradient(to bottom, rgba(32, 40, 52, .09), rgba(32, 40, 52, 0)); }
+  .scroll-area::after { bottom: 0; background: linear-gradient(to top, rgba(32, 40, 52, .09), rgba(32, 40, 52, 0)); }
+  .scroll-area.shadow-top::before, .scroll-area.shadow-bottom::after { opacity: 1; }
+
+  /* Inhaltsleiste (wie Wikipedia, ohne eigenen Kasten) */
+  .toc {
+    padding: 26px 14px 26px 22px;
+    font-size: 14px;
+  }
+  .toc::-webkit-scrollbar { width: 8px; }
+  .toc::-webkit-scrollbar-track { background: transparent; }
+  .toc::-webkit-scrollbar-thumb { background: transparent; border: 2px solid transparent; border-radius: 4px; background-clip: padding-box; }
+  .toc:hover::-webkit-scrollbar-thumb { background-color: #cfd4da; }
+  .toc::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--accent-1) 55%, #cfd4da); }
+  @supports not selector(::-webkit-scrollbar) {
+    .toc { scrollbar-width: thin; scrollbar-color: #cfd4da transparent; }
+  }
+  .toc .toc-title { font-weight: 700; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc > ol > li { margin-top: 4px; }
+  .toc a { display: block; padding: 2px 8px; border-left: 2px solid transparent; color: var(--link); }
+  .toc a:hover { text-decoration: none; background: #f5f7fa; }
+  /* Hervorhebung per text-shadow statt font-weight, damit sich die Textbreite nicht ändert und nichts umbricht */
+  .toc a.active { border-left-color: var(--accent, var(--accent-1)); color: var(--text); text-shadow: .35px 0 0 currentColor, -.35px 0 0 currentColor; }
+  .toc ol ol a.active { background: color-mix(in srgb, var(--accent, var(--accent-1)) 8%, white); }
+  .toc .num { display: inline-block; min-width: 22px; color: var(--muted); font-weight: normal; }
+  .toc ol ol { padding-left: 30px; }
+  .toc ol ol a { font-size: 13px; padding: 1px 8px; }
+
+  /* Inhalt */
+  main { scroll-behavior: smooth; scroll-padding-top: 16px; padding: 30px 48px 40px 28px; }
+  .content { max-width: 960px; }
+
+  .page-title { margin: 0; font-family: var(--font-head); font-size: 32px; font-weight: normal; line-height: 1.3; }
+  .page-sub { margin: 2px 0 28px; color: var(--muted); font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+
+  /* Kapitel */
+  .chapter { --accent: var(--accent-1); margin-bottom: 40px; }
+  .accent-1 { --accent: var(--accent-1); }
+  .accent-2 { --accent: var(--accent-2); }
+  .accent-3 { --accent: var(--accent-3); }
+  .accent-4 { --accent: var(--accent-4); }
+  .accent-5 { --accent: var(--accent-5); }
+  .accent-6 { --accent: var(--accent-6); }
+
+  .chapter > h2 {
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 0 16px;
+    padding-bottom: 6px;
+    font-family: var(--font-head);
+    font-size: 25px; font-weight: normal; line-height: 1.3;
+    border-bottom: 2px solid var(--accent);
+  }
+  .chapter > h2 .badge {
+    display: inline-grid; place-items: center;
+    flex: none;
+    width: 28px; height: 28px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-text); font-size: 14px; font-weight: 700;
+  }
+
+  /* Unterpunkte */
+  .subsection { display: flow-root; margin: 0 0 26px; }
+  .subsection h3 {
+    margin: 0 0 8px;
+    font-size: 18px; font-weight: 700;
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+    line-height: 1.35;
+  }
+  .subsection h4 { margin: 16px 0 6px; font-size: 16px; }
+  .chapter p { margin: 0 0 10px; }
+  .chapter ul, .chapter ol { margin: 0 0 10px; padding-left: 24px; }
+  .chapter li { margin-bottom: 3px; }
+
+  /* Platzhalter */
+  .platzhalter {
+    padding: 8px 12px;
+    border: 1px dashed #b9c0c8;
+    border-radius: var(--radius);
+    background: #f8f9fa;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Noch zu übersetzender Text */
+  .uebersetzen { border-left: 3px solid #e3b341; padding-left: 14px; margin-bottom: 12px; }
+  .uebersetzen::before {
+    content: "RU, Übersetzung folgt";
+    display: inline-block;
+    font-size: 11px; font-weight: 600; letter-spacing: .03em;
+    color: #8a6100; background: #fff4d6;
+    padding: 1px 6px; border-radius: 2px; margin-bottom: 6px;
+  }
+
+  /* Infobox wie in Wikis */
+
+  /* Domainname zerlegt */
+  .domain-split { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin: 14px 0 10px; font-family: var(--font-mono); }
+  .domain-split .part { text-align: center; }
+  .domain-split .label { display: block; padding: 5px 12px; border-radius: 2px; font-size: 17px; font-weight: 600; color: #fff; }
+  .domain-split .dot { font-size: 22px; font-weight: 700; padding-bottom: 22px; color: var(--muted); }
+  .domain-split small { display: block; margin-top: 4px; font-family: var(--font-text); font-size: 12px; color: var(--muted); }
+  .l-host { background: var(--accent-5); }
+  .l-sub { background: var(--accent-4); }
+  .l-sld { background: var(--accent-2); }
+  .l-tld { background: var(--accent-1); }
+  .l-root { background: #4a5563; }
+
+  /* Tabellen */
+  table.wiki { width: 100%; border-collapse: collapse; font-size: 15px; margin: 10px 0 16px; }
+  table.wiki th, table.wiki td { border: 1px solid var(--line); padding: 7px 12px; text-align: left; vertical-align: top; }
+  table.wiki thead th { background: #f2f4f7; }
+  table.wiki td:first-child { font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
+  table.wiki .ph { color: var(--muted); font-style: italic; }
+
+  /* Bilder */
+  figure { margin: 14px 0; }
+  figure img { display: block; max-width: 100%; border: 1px solid var(--line); background: #fff; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  /* Bild seitlich, Text fließt drumherum */
+  figure.float-right { float: right; width: 300px; margin: 4px 0 12px 24px; padding: 6px; border: 1px solid var(--line); background: #f8f9fa; }
+  figure.float-right img { width: 100%; }
+  img.zoom { cursor: zoom-in; }
+  .lorem { color: var(--muted); }
+
+  /* Vergrößerte Bildansicht */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center;
+    padding: 40px;
+    background: rgba(20, 26, 34, .72);
+    cursor: zoom-out;
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox figure { margin: 0; max-width: 100%; max-height: 100%; padding: 10px; background: #fff; border-radius: var(--radius); }
+  .lightbox img { max-width: 100%; max-height: calc(100vh - 140px); border: none; }
+
+  /* Code */
+  pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; overflow-x: auto; font-size: 14px; }
+  code { font-family: var(--font-mono); font-size: .92em; background: #f2f4f7; padding: 1px 4px; border-radius: 2px; }
+  pre code { background: none; padding: 0; }
+
+  /* Aufklappbare Lösungen (Verständnisfragen) */
+  details { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; }
+  details > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "+"; display: inline-block; width: 18px; color: var(--accent); font-weight: 700; }
+  details[open] > summary::before { content: "\2212"; }
+  details > .answer { padding: 0 14px 10px 32px; }
+  .quiz-q { margin-bottom: 16px; }
+  .quiz-q .q { font-weight: 600; margin: 0 0 6px; }
+  .quiz-q .q span { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 2px; background: var(--accent); color: #fff; font-size: 13px; }
+  .quiz-q details > summary { font-weight: normal; color: var(--accent); }
+
+  /* Quellen */
+  .sources li { word-break: break-word; }
+  .sources li:target { background: #fff4d6; }
+  .muted { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- Hintergrund: abstrakte, dezente geometrische Linien und Flächen -->
+<div class="bg-pattern" aria-hidden="true">
+  <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.2" fill="#2f6fd0" opacity=".18"/>
+      </pattern>
+    </defs>
+    <polygon points="0,0 380,0 120,420 0,520" fill="#2f6fd0" opacity=".06"/>
+    <polygon points="1600,1000 1150,1000 1430,560 1600,470" fill="#0f8a7e" opacity=".06"/>
+    <polygon points="1240,0 1600,0 1600,260" fill="#7a4fc2" opacity=".05"/>
+    <rect x="30" y="600" width="220" height="260" fill="url(#dots)"/>
+    <rect x="1380" y="80" width="200" height="220" fill="url(#dots)"/>
+    <g fill="none" stroke="#2f6fd0" stroke-width="1.2" opacity=".18">
+      <polyline points="0,380 140,300 200,420 330,340"/>
+      <polyline points="1600,700 1470,640 1420,760 1300,690"/>
+      <line x1="60" y1="980" x2="420" y2="760"/>
+      <line x1="1180" y1="40" x2="1500" y2="360"/>
+    </g>
+    <g fill="#c27c0e" opacity=".22">
+      <rect x="236" y="410" width="10" height="10" transform="rotate(45 241 415)"/>
+      <rect x="1296" y="684" width="10" height="10" transform="rotate(45 1301 689)"/>
+    </g>
+    <g fill="none" stroke="#0f8a7e" stroke-width="1.2" opacity=".2">
+      <rect x="1460" y="840" width="60" height="60" transform="rotate(20 1490 870)"/>
+      <rect x="90" y="140" width="44" height="44" transform="rotate(-15 112 162)"/>
+    </g>
+  </svg>
+</div>
+
+<div class="page">
+
+  <div class="scroll-area toc-area">
+  <nav class="toc scroller" aria-label="Inhaltsverzeichnis">
+    <p class="toc-title">Inhalt</p>
+    <ol id="toc-list"></ol>
+  </nav>
+  </div>
+
+  <div class="scroll-area main-area">
+  <main class="scroller">
+   <div class="content">
+    <h1 class="page-title">Domain Name System (DNS)</h1>
+    <p class="page-sub">Wissensseite zum Dienst DNS, Netzwerktechnik</p>
+
+    <!-- ===================== Was ist DNS? ===================== -->
+    <section class="chapter accent-1" id="einleitung">
+      <h2><span class="badge"></span>Was ist DNS?</h2>
+      <div class="uebersetzen" lang="ru">
+        <p>Domain Name System (DNS) - система, позволяющая преобразовывать имена хостов (компьютера или устройства) в IP-адреса.</p>
+        <p>В Системе доменных имён существует дерево серверов DNS, каждый из которых отвечает за некоторую часть пространства доменных имён, которые называются зоной.</p>
+      </div>
+    </section>
+
+    <!-- ===================== Geschichte ===================== -->
+    <section class="chapter accent-3" id="geschichte">
+      <h2><span class="badge"></span>Eine kleine Geschichte von DNS</h2>
+      <p>Vor DNS wurde die Aufgabe, Namen zu Adressen aufzulösen, zentral von dem <b>Network Information Center (NIC)</b> ausgefüllt. Diese hatte eine Datei (<a href="#hosts-datei">HOST.txt</a>), die mit allen Hosts im gesamten Internet über FTP geteilt wurde. Wenn eine neue Version der HOST.txt verteilt werden sollte, ist die Bandbreite, die benötigt wird, proportional zu dem Quadrat der Anzahl an Hosts gestiegen. Auch wenn man mehrere Level von FTP zur Verbreitung nutzt, ist die Bandbreite des NIC Hosts stark belastet.</p>
+      <p>Mit dem explosiven Zuwachs an Hosts wurde klar, dass dieses System nicht nachhaltig ist. Es gab verschiedene Vorschläge für ein neues System und alle hatten eins gemeinsam: ein <a href="#namensraum">hierarchischer Namensraum</a>, in der die Hierarchie grob mit Organisationsstruktur zusammenhängt, in der verschiedene Hierarchie-Level mit „.“ getrennt werden.<sup><a href="#q1">[1]</a></sup></p>
+    </section>
+
+    <!-- ===================== Grundlagen ===================== -->
+    <section class="chapter accent-2" id="grundlagen">
+      <h2><span class="badge"></span>Grundlagen</h2>
+
+      <div class="subsection" id="grundlagen-ueberblick">
+        <h3>Überblick</h3>
+        <ul>
+          <li><b>D</b>omain <b>N</b>ame <b>S</b>ystem</li>
+          <li>Warum? Namen besser merkbar als IP-Adressen, IP keine GEO Information</li>
+          <li>Nicht 1:1 Zuordnung zwischen Server und Domainname (2 Domains, eine IP), auch andersrum</li>
+          <li>Strukturiert Namen, teilt Namen zu</li>
+          <li>Auflösung in beide Richtungen</li>
+          <li>Aufteilung des <a href="#namensraum">Namensraums</a> in Ebenen</li>
+          <li>Komponenten
+            <ul>
+              <li><b>Nameserver</b> (Auflösen von Namen), viele Namen → ein DNS Server</li>
+              <li><b>Namensraum</b> (wie ein <a href="#baumstruktur">Baum</a>)</li>
+              <li><b><a href="#resolver">Resolver</a></b> (Teil des OS) (Abstraktion für Apps)</li>
+            </ul>
+          </li>
+          <li>Verteiltes System</li>
+        </ul>
+        <p class="muted">Quelle: <a href="#q2">[2]</a></p>
+      </div>
+
+      <div class="subsection" id="eigenschaften">
+        <h3>Eigenschaften</h3>
+        <div class="uebersetzen" lang="ru">
+          <p>DNS обладает следующими характеристиками:</p>
+          <p><b>1. Иерархическая структура.</b><br>Все узлы объединены в дерево, и каждый узел может самостоятельно определять работу нижестоящих узлов, или делегировать их другим узлам.</p>
+          <p>Иерархия DNS включает несколько уровней:</p>
+          <ul>
+            <li><a href="#root-server">Корневые серверы</a>: Находятся на вершине иерархии и являются точкой для всех DNS запросов. Корневые серверы содержат информацию о TLD и направляют запросы к соответствующим серверам.</li>
+            <li><a href="#begriffe">Top-Level Domain (TLD)</a>: <i>Platzhalter</i></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Der Dienst im Detail ===================== -->
+    <section class="chapter accent-4" id="dienst">
+      <h2><span class="badge"></span>Der Dienst im Detail</h2>
+
+      <div class="subsection" id="abkuerzung">
+        <h3>Abkürzung</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+      <div class="subsection" id="leistung">
+        <h3>Was leistet der Dienst?</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+      <div class="subsection" id="voraussetzungen">
+        <h3>Technische Voraussetzungen (TCP, UDP, Ports)</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+      <div class="subsection" id="protokolle">
+        <h3>Verwendete Protokolle</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+      <div class="subsection" id="dokumentation">
+        <h3>Technische Dokumentation (RFC)</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+      <div class="subsection" id="produkte">
+        <h3>Wichtige Produkte (Open Source, kostenpflichtig)</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+      <div class="subsection" id="sicherheit">
+        <h3>IT-Sicherheit: Verschlüsselung von Anfragen, Angriffsziel (MITM)</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+    </section>
+
+    <!-- ===================== Namensraum ===================== -->
+    <section class="chapter accent-1" id="namensraum">
+      <h2><span class="badge"></span>Der DNS-Namensraum</h2>
+
+      <div class="subsection" id="hierarchie">
+        <h3>Hierarchische Struktur und Aufbau von DNS-Namen</h3>
+        <p>Das Domain Name System (DNS) basiert auf einem hierarchisch aufgebauten DNS-Namensraum. Dieser organisiert Domainnamen in mehreren Ebenen. Die einzelnen Bestandteile eines Domainnamens werden als <b>Labels</b> bezeichnet und durch Punkte voneinander getrennt. Die Hierarchie beginnt mit der <a href="#root-server">Root-Domain</a> als oberster Ebene. Darunter befinden sich die <a href="#begriffe">Top-Level-Domains</a>.</p>
+        <p>Die Position eines Namens innerhalb dieser Hierarchie lässt sich beispielsweise anhand des Domainnamens <code>www.support.example.de</code> erläutern.</p>
+
+        <div class="domain-split" aria-label="Zerlegung von www.support.example.de.">
+          <div class="part"><span class="label l-host">www</span><small>Host</small></div>
+          <div class="dot">.</div>
+          <div class="part"><span class="label l-sub">support</span><small>Subdomain</small></div>
+          <div class="dot">.</div>
+          <div class="part"><span class="label l-sld">example</span><small>Second-Level-Domain</small></div>
+          <div class="dot">.</div>
+          <div class="part"><span class="label l-tld">de</span><small>Top-Level-Domain</small></div>
+          <div class="part"><span class="label l-root">.</span><small>Root</small></div>
+        </div>
+
+        <ul>
+          <li>Die <b>Root-Domain</b> bildet die oberste Ebene und wird durch den abschließenden Punkt dargestellt.</li>
+          <li>Unmittelbar darunter befindet sich die <b>Top-Level-Domain</b> <code>de</code>.</li>
+          <li><code>example</code> bildet die darunterliegende <b>Second-Level-Domain</b>.</li>
+          <li>Die Bezeichnung <code>support</code> stellt eine weitere untergeordnete Domain und somit eine <b>Subdomain</b> von <code>example.de</code> dar.</li>
+          <li><code>www</code> bezeichnet in diesem Beispiel den <b>Host</b> innerhalb dieser Domainstruktur.<sup><a href="#q3">[3]</a></sup></li>
+        </ul>
+        <p>Ein Domainname wird hinsichtlich seiner Hierarchie von rechts nach links betrachtet. Die rechts liegenden Bestandteile repräsentieren die höheren Ebenen des DNS-Namensraums, während die weiter links liegenden Labels zunehmend spezifische Bereiche oder Hosts bezeichnen. Dadurch kann die Position eines Namens innerhalb des gesamten DNS-Namensraums eindeutig beschrieben werden.</p>
+      </div>
+
+      <div class="subsection" id="baumstruktur">
+        <h3>Baumstruktur des DNS-Namensraums</h3>
+        <p>Der DNS-Namensraum wird als <b>Baumstruktur</b> bezeichnet, da die einzelnen Ebenen hierarchisch miteinander verbunden sind und sich in weitere untergeordnete Bereiche verzweigen können. Ausgangspunkt des Baumes ist die <a href="#root-server">Root-Domain</a>. Unterhalb dieser befinden sich die verschiedenen <a href="#begriffe">Top-Level-Domains</a>. Eine Top-Level-Domain kann wiederum zahlreiche Domains enthalten, die ihrerseits in weitere Subdomains unterteilt werden können.</p>
+      </div>
+
+      <div class="subsection" id="fqdn">
+        <h3>Was ist ein FQDN?</h3>
+        <div class="uebersetzen" lang="ru">
+          <p><b>FQDN (Fully Qualified Domain Name)</b> - Это полный адрес компьютера или интернет хостинга в системе доменных имён (DNS). FQDN представляет собой уникальную текстовую метку, которая позволяет однозначно идентифицировать ресурс в глобальной сети.</p>
+          <h4>Структура полного доменного имени</h4>
+          <p><b>Корневой домен.</b><sup><a href="#q3">[3]</a></sup> Верхняя часть дерева, представляющая неименованный уровень; Иногда он отображается как две пустые кавычки (""), указывающие значение NULL. При использовании в доменном имени DNS оно указывается конечным периодом (.) для обозначения того, что имя находится на корневом или самом высоком уровне иерархии домена.<sup><a href="#q4">[4]</a></sup></p>
+          <p><b>Домен верхнего уровня (Top-Level Domain, TLD).</b> Имя, используемое для указания страны или региона или типа организации с помощью имени.</p>
+          <p>TLD может быть двух типов:</p>
+          <ul>
+            <li><b>географического:</b> указывает принадлежность домена к той или иной территории, обычно состоит из двух букв.</li>
+            <li><b>административного:</b> указывает тип организации, обычно состоит из трех букв.</li>
+          </ul>
+        </div>
+        <h4>FQDN-Aufbau</h4>
+        <p class="platzhalter">Platzhalter für Grafik zum FQDN-Aufbau <sup><a href="#q5">[5]</a></sup></p>
+      </div>
+
+      <div class="subsection" id="begriffe">
+        <h3>Top-Level-Domain, Subdomain und Hostname</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+
+      <div class="subsection" id="root-server">
+        <h3>Was sind Root-Server?</h3>
+        <p>Die <b>Root-Server</b> stellen DNS-Informationen der <b>Root-Zone</b> bereit und bilden damit einen Bestandteil der technischen Infrastruktur an der Spitze der <a href="#hierarchie">DNS-Hierarchie</a>. Die Root-Zone enthält insbesondere Informationen darüber, welche Nameserver für die jeweiligen <a href="#begriffe">Top-Level-Domains</a> zuständig sind. Root-Server enthalten daher nicht die IP-Adressen sämtlicher Hosts oder Webseiten des Internets.</p>
+        <p>Bei einer <a href="#aufloesung">DNS-Namensauflösung</a> können die Informationen der Root-Zone genutzt werden, um die Suche in Richtung der zuständigen Top-Level-Domain fortzusetzen. Für einen Namen innerhalb der Top-Level-Domain <code>.de</code> liefern die Root-Server dementsprechend die notwendigen Informationen über die für diese Top-Level-Domain zuständigen Nameserver. Die eigentlichen Informationen über einen konkreten Host befinden sich auf nachgeordneten Ebenen des DNS-Systems.<sup><a href="#q6">[6]</a></sup></p>
+      </div>
+    </section>
+
+    <!-- ===================== Namensauflösung ===================== -->
+    <section class="chapter accent-2" id="aufloesung">
+      <h2><span class="badge"></span>Namensauflösung</h2>
+
+      <div class="subsection" id="funktionsweise">
+        <h3>Wie funktioniert der Dienst?</h3>
+        <div class="uebersetzen" lang="ru">
+          <p>Процесс работы начинается с отправки устройством запроса на ближайший DNS сервер (<a href="#resolver">рекурсивный резолвер</a>). Сервер возвращает запрос браузеру, если знает нужный IP адрес.</p>
+        </div>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+
+      <div class="subsection" id="resolver">
+        <h3>Was ist ein Resolver? (iterativ und rekursiv)</h3>
+        <!-- Bild steht rechts, der Text fließt links daran vorbei. Klick auf das Bild vergrößert es. -->
+        <figure class="float-right">
+          <img class="zoom" src="bilder/dns-aufloesung-rekursiv-iterativ.png" alt="Diagramm: rekursive und iterative DNS-Auflösung zwischen Client, DNS-Server, Root-Server, .com-TLD-Server und example.com-Server">
+          <figcaption>Abb. 1: Rekursive (oben) und iterative (unten) DNS-Auflösung. Quelle: Kursmaterial itslearning</figcaption>
+        </figure>
+        <!-- Lorem ipsum ist nur Platzhaltertext, durch eigenen Text ersetzen -->
+        <p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+        <p class="lorem">Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+        <p class="lorem">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</p>
+        <p class="lorem">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.</p>
+        <p class="lorem">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.</p>
+      </div>
+
+      <div class="subsection" id="hosts-datei">
+        <h3>Aufgabe der „hosts“-Datei im OS</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+
+      <div class="subsection" id="wildcard">
+        <h3>Was ist ein Wildcard-Eintrag?</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+    </section>
+
+    <!-- ===================== DNS-Einträge ===================== -->
+    <section class="chapter accent-3" id="eintraege">
+      <h2><span class="badge"></span>DNS-Eintragstypen (Resource Records)</h2>
+
+      <div class="subsection" id="eintragstypen">
+        <h3>Übersicht der Eintragstypen</h3>
+        <p class="platzhalter">Platzhalter</p>
+        <table class="wiki">
+          <thead><tr><th>Typ</th><th>Bedeutung</th><th>Beispiel</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+            <tr><td>CNAME</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+            <tr><td>HINFO</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+            <tr><td>MX</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+            <tr><td>NS</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+            <tr><td>PTR</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+            <tr><td>SOA</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== Einrichtung ===================== -->
+    <section class="chapter accent-6" id="einrichtung">
+      <h2><span class="badge"></span>Einrichtung in der Praxis</h2>
+
+      <div class="subsection" id="cisco-router">
+        <h3>DNS-Dienst auf einem Cisco-Router einrichten</h3>
+        <p class="platzhalter">Platzhalter</p>
+        <pre><code>! Platzhalter für Konfigurationsbefehle</code></pre>
+      </div>
+      <div class="subsection" id="windows-client">
+        <h3>DNS-Server auf einem Windows-Computer einstellen</h3>
+        <p class="platzhalter">Platzhalter</p>
+      </div>
+    </section>
+
+    <!-- ===================== Verständnisfragen ===================== -->
+    <section class="chapter accent-5" id="quiz">
+      <h2><span class="badge"></span>Verständnisfragen</h2>
+      <!-- Frage in .q eintragen, Lösung in .answer. Optional Verweis auf das passende Kapitel. -->
+      <div class="quiz-q">
+        <p class="q"><span>1</span>Platzhalter</p>
+        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
+      </div>
+      <div class="quiz-q">
+        <p class="q"><span>2</span>Platzhalter</p>
+        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
+      </div>
+      <div class="quiz-q">
+        <p class="q"><span>3</span>Platzhalter</p>
+        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
+      </div>
+      <div class="quiz-q">
+        <p class="q"><span>4</span>Platzhalter</p>
+        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
+      </div>
+      <div class="quiz-q">
+        <p class="q"><span>5</span>Platzhalter</p>
+        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
+      </div>
+    </section>
+
+    <!-- ===================== Quellen ===================== -->
+    <section class="chapter accent-1" id="quellen">
+      <h2><span class="badge"></span>Quellen</h2>
+      <ol class="sources">
+        <li id="q1">RFC 1034: Domain Names, Concepts and Facilities. <a href="https://www.rfc-editor.org/rfc/rfc1034.txt" target="_blank" rel="noopener">https://www.rfc-editor.org/rfc/rfc1034.txt</a></li>
+        <li id="q2">YouTube-Video zu DNS-Grundlagen. <a href="https://youtu.be/3KCWrFLfM8w" target="_blank" rel="noopener">https://youtu.be/3KCWrFLfM8w</a></li>
+        <li id="q3">Yandex Cloud, Glossar: FQDN. <a href="https://yandex.cloud/ru/docs/glossary/fqdn" target="_blank" rel="noopener">https://yandex.cloud/ru/docs/glossary/fqdn</a></li>
+        <li id="q4">Microsoft Learn: DNS-Architektur. <a href="https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture" target="_blank" rel="noopener">https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture</a></li>
+        <li id="q5">IONOS Digital Guide: FQDN. <a href="https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/" target="_blank" rel="noopener">https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/</a></li>
+        <li id="q6">ICANN OCTO-010. <a href="https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf" target="_blank" rel="noopener">https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf</a></li>
+      </ol>
+      <div class="subsection" id="weiterfuehrend">
+        <h3>Weiterführende Links</h3>
+        <ul class="sources">
+          <li><a href="https://de.wikipedia.org/wiki/Domain_Name_System" target="_blank" rel="noopener">Wikipedia: Domain Name System</a></li>
+          <li><a href="https://youtu.be/kOQVqQUqorU" target="_blank" rel="noopener">https://youtu.be/kOQVqQUqorU</a></li>
+          <li><a href="https://youtu.be/89QFk09zlUg" target="_blank" rel="noopener">https://youtu.be/89QFk09zlUg</a></li>
+        </ul>
+      </div>
+    </section>
+   </div>
+  </main>
+  </div>
+</div>
+
+<!-- Vergrößerte Bildansicht, wird beim Klick auf ein Bild mit class="zoom" geöffnet -->
+<div class="lightbox" id="lightbox" hidden>
+  <figure>
+    <img src="" alt="">
+    <figcaption></figcaption>
+  </figure>
+</div>
+
+<script>
+  // Nummeriert die Kapitel und baut das Inhaltsverzeichnis aus allen Kapiteln und Unterpunkten auf.
+  (function () {
+    var tocList = document.getElementById('toc-list');
+    var chapters = document.querySelectorAll('section.chapter');
+    var links = [];
+
+    chapters.forEach(function (chapter, i) {
+      var nr = i + 1;
+      var heading = chapter.querySelector('h2');
+      var title = heading.textContent.trim();
+      heading.querySelector('.badge').textContent = nr;
+
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + chapter.id;
+      a.innerHTML = '<span class="num">' + nr + '</span>';
+      a.appendChild(document.createTextNode(title));
+      li.appendChild(a);
+      var accent = getComputedStyle(chapter).getPropertyValue('--accent');
+      a.style.setProperty('--accent', accent);
+      var entry = { link: a, target: chapter, subs: [] };
+      links.push(entry);
+
+      var subsections = chapter.querySelectorAll('.subsection[id]');
+      if (subsections.length) {
+        var sub = document.createElement('ol');
+        subsections.forEach(function (s) {
+          var subLi = document.createElement('li');
+          var subA = document.createElement('a');
+          subA.href = '#' + s.id;
+          subA.textContent = s.querySelector('h3').textContent;
+          subA.style.setProperty('--accent', accent);
+          subLi.appendChild(subA);
+          sub.appendChild(subLi);
+          entry.subs.push({ link: subA, target: s });
+        });
+        li.appendChild(sub);
+      }
+      tocList.appendChild(li);
+    });
+
+    // Markiert das aktuell sichtbare Kapitel und den aktuellen Unterpunkt im Inhaltsverzeichnis.
+    var scroller = document.querySelector('main');
+    var allLinks = tocList.querySelectorAll('a');
+    var activeKey = null;
+    function lastAbove(list, limit) {
+      var found = null;
+      list.forEach(function (e) { if (e.target.getBoundingClientRect().top < limit) found = e; });
+      return found;
+    }
+    function updateActive() {
+      var limit = scroller.getBoundingClientRect().top + 100;
+      var atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+      var current = atBottom ? links[links.length - 1] : (lastAbove(links, limit) || links[0]);
+      var currentSub = atBottom ? current.subs[current.subs.length - 1] : lastAbove(current.subs, limit);
+      var key = current.target.id + '|' + (currentSub ? currentSub.target.id : '');
+      if (key === activeKey) return;
+      activeKey = key;
+      allLinks.forEach(function (l) { l.classList.remove('active'); });
+      current.link.classList.add('active');
+      if (currentSub) currentSub.link.classList.add('active');
+      keepVisible(currentSub || current);
+    }
+
+    // Scrollt die Inhaltsleiste mit, sodass um den markierten Eintrag herum noch Einträge sichtbar bleiben.
+    var toc = document.querySelector('.toc');
+    function keepVisible(entry) {
+      var tocRect = toc.getBoundingClientRect();
+      var linkRect = entry.link.getBoundingClientRect();
+      var buffer = toc.clientHeight * 0.3;
+      if (linkRect.top - tocRect.top < buffer || tocRect.bottom - linkRect.bottom < buffer) {
+        var target = toc.scrollTop + (linkRect.top - tocRect.top) - toc.clientHeight / 2 + linkRect.height / 2;
+        toc.scrollTo({ top: target, behavior: 'smooth' });
+      }
+    }    scroller.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+
+    // Schatten oben/unten an Scrollbereichen, wenn dort Inhalt verdeckt ist.
+    document.querySelectorAll('.scroll-area').forEach(function (area) {
+      var el = area.querySelector('.scroller');
+      function updateShadow() {
+        area.classList.toggle('shadow-top', el.scrollTop > 2);
+        area.classList.toggle('shadow-bottom', el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+      }
+      el.addEventListener('scroll', updateShadow, { passive: true });
+      window.addEventListener('resize', updateShadow);
+      updateShadow();
+    });
+
+    // Bilder mit class="zoom" per Klick vergrößern, Klick oder Esc schließt wieder.
+    var lightbox = document.getElementById('lightbox');
+    document.querySelectorAll('img.zoom').forEach(function (img) {
+      img.addEventListener('click', function () {
+        var caption = img.closest('figure') && img.closest('figure').querySelector('figcaption');
+        lightbox.querySelector('img').src = img.src;
+        lightbox.querySelector('img').alt = img.alt;
+        lightbox.querySelector('figcaption').textContent = caption ? caption.textContent : '';
+        lightbox.hidden = false;
+      });
+    });
+    lightbox.addEventListener('click', function () { lightbox.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lightbox.hidden = true; });
+  })();
+</script>
+</body>
+</html>
