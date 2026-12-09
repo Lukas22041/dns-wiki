@@ -1,0 +1,36 @@
+name: Release dns-wiki.zip
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build dns-wiki.zip
+        run: |
+          test -f wiki/index.html
+          mkdir -p dist
+          cd wiki && zip -r ../dist/dns-wiki.zip .
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          gh release create "$tag" dist/dns-wiki.zip \
+            --target "${{ github.sha }}" \
+            --title "DNS-Wiki $(date -u +'%Y-%m-%d %H:%M') (${GITHUB_SHA::7})" \
+            --notes "Automatischer Export von wiki/ (index.html + bilder) für Commit ${{ github.sha }}." \
+            --latest
