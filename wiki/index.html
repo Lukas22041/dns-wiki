@@ -235,18 +235,6 @@
   code { font-family: var(--font-mono); font-size: .92em; background: #f2f4f7; padding: 1px 4px; border-radius: 2px; }
   pre code { background: none; padding: 0; }
 
-  /* Aufklappbare Lösungen (Verständnisfragen) */
-  details { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; }
-  details > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; list-style: none; }
-  details > summary::-webkit-details-marker { display: none; }
-  details > summary::before { content: "+"; display: inline-block; width: 18px; color: var(--accent); font-weight: 700; }
-  details[open] > summary::before { content: "\2212"; }
-  details > .answer { padding: 0 14px 10px 32px; }
-  .quiz-q { margin-bottom: 16px; }
-  .quiz-q .q { font-weight: 600; margin: 0 0 6px; }
-  .quiz-q .q span { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 2px; background: var(--accent); color: #fff; font-size: 13px; }
-  .quiz-q details > summary { font-weight: normal; color: var(--accent); }
-
   /* Quellen */
   .sources li { word-break: break-word; }
   .sources li:target { background: #fff4d6; }
@@ -588,32 +576,6 @@ Router# wr</code></pre>
             <figcaption>Abb. 6: DNS-Einstellungen</figcaption>
           </figure>
         </div>
-      </div>
-    </section>
-
-    <!-- ===================== Verständnisfragen ===================== -->
-    <section class="chapter accent-5" id="quiz">
-      <h2><span class="badge"></span>Verständnisfragen</h2>
-      <!-- Frage in .q eintragen, Lösung in .answer. Optional Verweis auf das passende Kapitel. -->
-      <div class="quiz-q">
-        <p class="q"><span>1</span>Platzhalter</p>
-        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
-      </div>
-      <div class="quiz-q">
-        <p class="q"><span>2</span>Platzhalter</p>
-        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
-      </div>
-      <div class="quiz-q">
-        <p class="q"><span>3</span>Platzhalter</p>
-        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
-      </div>
-      <div class="quiz-q">
-        <p class="q"><span>4</span>Platzhalter</p>
-        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
-      </div>
-      <div class="quiz-q">
-        <p class="q"><span>5</span>Platzhalter</p>
-        <details><summary>Lösung anzeigen</summary><div class="answer"><p class="platzhalter">Platzhalter</p></div></details>
       </div>
     </section>
 
