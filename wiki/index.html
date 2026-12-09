@@ -154,6 +154,7 @@
     line-height: 1.35;
   }
   .subsection h4 { margin: 16px 0 6px; font-size: 16px; }
+  .subsection h4.record-type { font-weight: normal; text-decoration: underline; text-underline-offset: 3px; }
   .chapter p { margin: 0 0 10px; }
   .chapter ul, .chapter ol { margin: 0 0 10px; padding-left: 24px; }
   .chapter li { margin-bottom: 3px; }
@@ -206,6 +207,14 @@
   /* Bild seitlich, Text fließt drumherum */
   figure.float-right { float: right; width: 300px; margin: 4px 0 12px 24px; padding: 6px; border: 1px solid var(--line); background: #f8f9fa; }
   figure.float-right img { width: 100%; }
+  /* Breites Bild in voller Spaltenbreite, aber begrenzt */
+  figure.wide { max-width: 640px; }
+  /* Text und Bild nebeneinander, Text vertikal mittig zum Bild */
+  .media-row { display: flex; align-items: center; gap: 32px; margin: 14px 0; }
+  .media-row .media-text { flex: 1; }
+  .media-row .media-text p:last-child { margin-bottom: 0; }
+  figure.side { flex: none; width: 300px; margin: 0; padding: 6px; border: 1px solid var(--line); background: #f8f9fa; }
+  figure.side img { width: 100%; }
   img.zoom { cursor: zoom-in; }
   .lorem { color: var(--muted); }
 
@@ -292,90 +301,61 @@
 
     <!-- ===================== Was ist DNS? ===================== -->
     <section class="chapter accent-1" id="einleitung">
-      <h2><span class="badge"></span>Was ist DNS?</h2>
-      <div class="uebersetzen" lang="ru">
-        <p>Domain Name System (DNS) - система, позволяющая преобразовывать имена хостов (компьютера или устройства) в IP-адреса.</p>
-        <p>В Системе доменных имён существует дерево серверов DNS, каждый из которых отвечает за некоторую часть пространства доменных имён, которые называются зоной.</p>
-      </div>
+      <h2><span class="badge"></span>Was ist DNS und warum brauchen wir es?</h2>
+      <p>Das Domain Name System (DNS) löst Internetadressen wie itslearning.com zu IP-Adressen auf. Dies wird gemacht, da Menschen sich Namen besser merken können als Zahlenreihen. Neben sprechenden Namen für Internetseiten hat dies weitere Vorteile. Es ermöglicht das Umziehen eines Servers, ohne dass die Benutzenden eine neue Adresse lernen müssen. Auch können über die <a href="#begriffe">Top-Level-Domain</a> den Benutzenden Geo-Informationen mitgeteilt werden. Darüber hinaus ermöglicht es, dass eine IP-Adresse mehrere Domains haben kann oder auch eine Domain mehrere IP-Adressen. DNS kann sowohl eine Domain in eine IP-Adresse auflösen als auch eine IP-Adresse in eine Domain.</p>
+      <p>DNS ist hierarchisch aufgebaut und dezentral. Um sich wiederholende Anfragen zu verringern und Antwortzeiten niedrig zu halten, wird Caching benutzt. Hierbei wird die Zuordnung von Domainname zu IP-Adresse lokal gespeichert, versehen mit einer Time to Live. DNS benutzt hauptsächlich das UDP-Protokoll und hat den offiziellen Port 53.</p>
+      <p class="muted">Quellen: <a href="#q1">[1]</a> <a href="#q2">[2]</a> <a href="#q3">[3]</a> <a href="#q4">[4]</a> <a href="#q5">[5]</a> <a href="#q6">[6]</a></p>
     </section>
 
     <!-- ===================== Geschichte ===================== -->
     <section class="chapter accent-3" id="geschichte">
       <h2><span class="badge"></span>Eine kleine Geschichte von DNS</h2>
-      <p>Vor DNS wurde die Aufgabe, Namen zu Adressen aufzulösen, zentral von dem <b>Network Information Center (NIC)</b> ausgefüllt. Diese hatte eine Datei (<a href="#hosts-datei">HOST.txt</a>), die mit allen Hosts im gesamten Internet über FTP geteilt wurde. Wenn eine neue Version der HOST.txt verteilt werden sollte, ist die Bandbreite, die benötigt wird, proportional zu dem Quadrat der Anzahl an Hosts gestiegen. Auch wenn man mehrere Level von FTP zur Verbreitung nutzt, ist die Bandbreite des NIC Hosts stark belastet.</p>
-      <p>Mit dem explosiven Zuwachs an Hosts wurde klar, dass dieses System nicht nachhaltig ist. Es gab verschiedene Vorschläge für ein neues System und alle hatten eins gemeinsam: ein <a href="#namensraum">hierarchischer Namensraum</a>, in der die Hierarchie grob mit Organisationsstruktur zusammenhängt, in der verschiedene Hierarchie-Level mit „.“ getrennt werden.<sup><a href="#q1">[1]</a></sup></p>
-    </section>
+      <p>Vor DNS wurde die Aufgabe, Namen zu Adressen aufzulösen, zentral von dem <b>Network Information Center (NIC)</b> ausgefüllt. Dieses hatte eine Datei (<a href="#hosts-datei">HOST.txt</a>), die mit allen Hosts im gesamten Internet über FTP geteilt wurde. Wenn eine neue Version der HOST.txt verteilt werden sollte, ist die Bandbreite, die benötigt wird, proportional zu dem Quadrat der Anzahl an Hosts gestiegen. Auch wenn man mehrere Level von FTP zur Verbreitung nutzt, ist die Bandbreite des NIC-Hosts stark belastet. Mit dem explosiven Zuwachs an Hosts wurde klar, dass dieses System nicht nachhaltig ist. Es gab verschiedene Vorschläge für ein neues System, und alle hatten eins gemeinsam: ein <a href="#namensraum">hierarchischer Namensraum</a>, in dem die Hierarchie grob mit der Organisationsstruktur zusammenhängt und in dem verschiedene Hierarchie-Level mit “.” getrennt werden.</p>
+      <p>Auch auf heutigen Systemen findet sich noch eine Host.txt.</p>
+      <h4>Host.txt auf heutigen Systemen:</h4>
+      <pre><code># Copyright (c) 1993-2009 Microsoft Corp.
+#
+# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.
+#
+# This file contains the mappings of IP addresses to host names. Each
+# entry should be kept on an individual line. The IP address should
+# be placed in the first column followed by the corresponding host name.
+# The IP address and the host name should be separated by at least one
+# space.
+#
+# Additionally, comments (such as these) may be inserted on individual
+# lines or following the machine name denoted by a '#' symbol.
+#
+# For example:
+#
+#      102.54.94.97     rhino.acme.com          # source server
+#       38.25.63.10     x.acme.com              # x client host
 
-    <!-- ===================== Grundlagen ===================== -->
-    <section class="chapter accent-2" id="grundlagen">
-      <h2><span class="badge"></span>Grundlagen</h2>
-
-      <div class="subsection" id="grundlagen-ueberblick">
-        <h3>Überblick</h3>
-        <ul>
-          <li><b>D</b>omain <b>N</b>ame <b>S</b>ystem</li>
-          <li>Warum? Namen besser merkbar als IP-Adressen, IP keine GEO Information</li>
-          <li>Nicht 1:1 Zuordnung zwischen Server und Domainname (2 Domains, eine IP), auch andersrum</li>
-          <li>Strukturiert Namen, teilt Namen zu</li>
-          <li>Auflösung in beide Richtungen</li>
-          <li>Aufteilung des <a href="#namensraum">Namensraums</a> in Ebenen</li>
-          <li>Komponenten
-            <ul>
-              <li><b>Nameserver</b> (Auflösen von Namen), viele Namen → ein DNS Server</li>
-              <li><b>Namensraum</b> (wie ein <a href="#baumstruktur">Baum</a>)</li>
-              <li><b><a href="#resolver">Resolver</a></b> (Teil des OS) (Abstraktion für Apps)</li>
-            </ul>
-          </li>
-          <li>Verteiltes System</li>
-        </ul>
-        <p class="muted">Quelle: <a href="#q2">[2]</a></p>
-      </div>
-
-      <div class="subsection" id="eigenschaften">
-        <h3>Eigenschaften</h3>
-        <div class="uebersetzen" lang="ru">
-          <p>DNS обладает следующими характеристиками:</p>
-          <p><b>1. Иерархическая структура.</b><br>Все узлы объединены в дерево, и каждый узел может самостоятельно определять работу нижестоящих узлов, или делегировать их другим узлам.</p>
-          <p>Иерархия DNS включает несколько уровней:</p>
-          <ul>
-            <li><a href="#root-server">Корневые серверы</a>: Находятся на вершине иерархии и являются точкой для всех DNS запросов. Корневые серверы содержат информацию о TLD и направляют запросы к соответствующим серверам.</li>
-            <li><a href="#begriffe">Top-Level Domain (TLD)</a>: <i>Platzhalter</i></li>
-          </ul>
-        </div>
-      </div>
+# localhost name resolution is handled within DNS itself.
+#    127.0.0.1       localhost
+#    ::1             localhost</code></pre>
+      <p class="muted">Quellen: <a href="#q7">[7]</a> <a href="#q8">[8]</a></p>
     </section>
 
     <!-- ===================== Der Dienst im Detail ===================== -->
     <section class="chapter accent-4" id="dienst">
       <h2><span class="badge"></span>Der Dienst im Detail</h2>
 
-      <div class="subsection" id="abkuerzung">
-        <h3>Abkürzung</h3>
-        <p class="platzhalter">Platzhalter</p>
-      </div>
-      <div class="subsection" id="leistung">
-        <h3>Was leistet der Dienst?</h3>
-        <p class="platzhalter">Platzhalter</p>
-      </div>
-      <div class="subsection" id="voraussetzungen">
-        <h3>Technische Voraussetzungen (TCP, UDP, Ports)</h3>
-        <p class="platzhalter">Platzhalter</p>
-      </div>
-      <div class="subsection" id="protokolle">
-        <h3>Verwendete Protokolle</h3>
-        <p class="platzhalter">Platzhalter</p>
-      </div>
-      <div class="subsection" id="dokumentation">
-        <h3>Technische Dokumentation (RFC)</h3>
-        <p class="platzhalter">Platzhalter</p>
-      </div>
       <div class="subsection" id="produkte">
-        <h3>Wichtige Produkte (Open Source, kostenpflichtig)</h3>
-        <p class="platzhalter">Platzhalter</p>
+        <h3>Produkte</h3>
+        <p>Viele Unternehmen bieten DNS-Services an. Diese sind besonders für Unternehmen interessant. In diesem Bereich ist Cloudflare der größte Anbieter, gemessen an der Anzahl der Kunden. Cloudflare hat einen Marktanteil von ca. 20 % (Stand 2022). Bei Betrachtung der Unternehmen, die in der Sparte Content Delivery Network (CDN) vertreten sind, fällt auf, dass die drei größten Anbieter (Cloudflare, Amazon Web Services und Akamai) rund 89 % des gesamten Marktes kontrollieren. Alle drei Unternehmen bieten auch DNS-Services an. Diese Zentralisierung von einem System, welches als dezentrales System konzipiert wurde, ist sehr kritisch zu betrachten.</p>
+        <p class="muted">Quellen: <a href="#q9">[9]</a> <a href="#q10">[10]</a> <a href="#q11">[11]</a> <a href="#q12">[12]</a></p>
       </div>
+
       <div class="subsection" id="sicherheit">
-        <h3>IT-Sicherheit: Verschlüsselung von Anfragen, Angriffsziel (MITM)</h3>
-        <p class="platzhalter">Platzhalter</p>
+        <h3>Sicherheit bei DNS</h3>
+        <p>Durch die Verwendung einer <a href="#hosts-datei">Host.txt</a> zur Auflösung von Domains gab es auf jedem System einen Angriffsvektor, durch den man Domains, die die Benutzenden eingaben, auf andere Server umleiten oder eine Domain nicht mehr erreichbar machen konnte. Dass dies nicht nur eine theoretische Schwachstelle ist, zeigte eine Variante des Wurms Win32/Mydoom. Dieser überschrieb die Hostdatei, um den Zugriff auf bestimmte Domains zu blockieren. Dies tat Mydoom, um Windows-Updates zu blockieren, Websites von Antivirus zu blockieren sowie einige andere Microsoft-Ressourcen.</p>
+        <p>Lange ist man davon ausgegangen, dass es nicht notwendig ist, DNS zu verschlüsseln. Denn es ist nur eine Anfrage zur Auflösung einer Domain und enthält keine sensiblen Daten. Doch könnte alleine das Abfangen von DNS-Anfragen private Informationen preisgeben. Auch gibt es bei unverschlüsselten Anfragen die Möglichkeit eines Man-in-the-Middle-Angriffs, in dem die Antwort vom DNS-Server abgefangen wird und durch eine andere IP-Adresse ersetzt wird.</p>
+        <p>Um diese Probleme zu beheben, wurde mit RFC 7858 DNS over Transport Layer Security (TLS) eingeführt. Der hierfür benötigte Port ist 853. RFC 7858 führte eine Verschlüsselung zwischen dem Client und dem ersten <a href="#resolver">DNS-Resolver</a> ein. Dies funktioniert, indem ein TLS-Tunnel aufgebaut wird, über den die DNS-Abfrage gestellt wird (ähnlich wie SSL beim Konfigurieren von Switches und Routern). Zur Abwicklung dieser Verschlüsselung wird deutlich mehr Rechenzeit benötigt, weshalb es nur für die erste Hierarchieebene praktikabel ist. Da höhere Ebenen nicht mehr einzelnen Clients zugeordnet werden können, ist dies nicht zwangsläufig ein Problem.</p>
+        <p>Weitere Möglichkeiten einer Verschlüsselung von DNS-Anfragen sind DNS over HTTPS (DoH) oder DNSCrypt.</p>
+        <p class="muted">Quellen: <a href="#q13">[13]</a> <a href="#q14">[14]</a> <a href="#q15">[15]</a> <a href="#q16">[16]</a> <a href="#q17">[17]</a> <a href="#q18">[18]</a> <a href="#q19">[19]</a> <a href="#q20">[20]</a></p>
+        <h4>Elementares Diagnose-Tool, um herauszufinden, ob aktuelle Probleme an einem DNS-Fehler liegen</h4>
+        <p>Is it DNS: <a href="https://isitdns.com/" target="_blank" rel="noopener">https://isitdns.com/</a></p>
       </div>
     </section>
 
@@ -383,11 +363,26 @@
     <section class="chapter accent-1" id="namensraum">
       <h2><span class="badge"></span>Der DNS-Namensraum</h2>
 
-      <div class="subsection" id="hierarchie">
-        <h3>Hierarchische Struktur und Aufbau von DNS-Namen</h3>
-        <p>Das Domain Name System (DNS) basiert auf einem hierarchisch aufgebauten DNS-Namensraum. Dieser organisiert Domainnamen in mehreren Ebenen. Die einzelnen Bestandteile eines Domainnamens werden als <b>Labels</b> bezeichnet und durch Punkte voneinander getrennt. Die Hierarchie beginnt mit der <a href="#root-server">Root-Domain</a> als oberster Ebene. Darunter befinden sich die <a href="#begriffe">Top-Level-Domains</a>.</p>
-        <p>Die Position eines Namens innerhalb dieser Hierarchie lässt sich beispielsweise anhand des Domainnamens <code>www.support.example.de</code> erläutern.</p>
+      <div class="subsection" id="struktur">
+        <h3>Die Struktur von DNS</h3>
+        <p>Der Namensraum von DNS ist hierarchisch aufgebaut; angefangen bei der <a href="#root-server">Root-Domain</a> bis zu den Subdomains. Graphisch dargestellt hat der Aufbau etwas von einem Baum.</p>
+        <figure class="wide">
+          <img class="zoom" src="bilder/dns-struktur-baum.png" alt="Struktur von DNS">
+          <figcaption>Abb. 1: Struktur von DNS. Quelle: eigene Darstellung von Luna</figcaption>
+        </figure>
+        <p>Die Root-Domain ist das oberste Level der DNS-Hierarchie, dargestellt durch einen Punkt. Bei den Top-Level-Domains gibt es zwei Kategorien: generische und Ländercodes. Generische Top-Level-Domains sind zum Beispiel “.com”, “.net” oder “.org”. Ländercodes sind an ein bestimmtes Land oder eine geographische Region gebunden. Eine Subdomain ist eine Unterteilung einer Domain.</p>
+        <p class="muted">Quelle: <a href="#q2">[2]</a></p>
+      </div>
 
+      <div class="subsection" id="hierarchie">
+        <h3>Hierarchische Struktur des DNS-Namensraums</h3>
+        <p>Der DNS-Namensraum (DNS Namespace) bezeichnet die Gesamtheit aller Namen, die innerhalb des Domain Name Systems organisiert werden. Er besitzt eine hierarchische Struktur, in der Domainnamen verschiedenen Ebenen zugeordnet sind. Diese Struktur ermöglicht eine eindeutige Benennung von Domains und Hosts sowie die Aufteilung des Namensraums in untergeordnete Bereiche.</p>
+        <p>Die Organisation des DNS-Namensraums erfolgt nach dem Prinzip einer umgekehrten <a href="#baumstruktur">Baumstruktur</a>. An der obersten Stelle befindet sich die sogenannte <a href="#root-server">Root-Domain</a>, die den Ausgangspunkt der gesamten Hierarchie bildet. Darunter befinden sich die <a href="#begriffe">Top-Level-Domains (TLDs)</a>, denen wiederum Domains niedrigerer Ebenen zugeordnet werden können.</p>
+        <p>Ein Domainname setzt sich aus mehreren Bestandteilen zusammen, die als Labels bezeichnet werden. Die einzelnen Labels werden durch Punkte voneinander getrennt. Jedes Label beschreibt eine bestimmte Ebene innerhalb der DNS-Hierarchie. Die übergeordneten Ebenen befinden sich rechts, während die untergeordneten Ebenen links angeordnet sind.</p>
+        <p>Die hierarchische Organisation ermöglicht es, den DNS-Namensraum auf verschiedene administrative Bereiche aufzuteilen. Die Verantwortung für untergeordnete Bereiche kann dabei an andere Organisationen oder zuständige DNS-Server delegiert werden. Dieses Prinzip wird als Delegation bezeichnet und bildet eine wesentliche Grundlage des verteilten Domain Name Systems.<sup><a href="#q21">[21]</a></sup></p>
+
+        <h4>Beispiel für den Aufbau eines DNS-Namens</h4>
+        <p>Ein Beispiel für einen hierarchisch aufgebauten DNS-Namen ist <code>www.support.example.de.</code></p>
         <div class="domain-split" aria-label="Zerlegung von www.support.example.de.">
           <div class="part"><span class="label l-host">www</span><small>Host</small></div>
           <div class="dot">.</div>
@@ -398,86 +393,107 @@
           <div class="part"><span class="label l-tld">de</span><small>Top-Level-Domain</small></div>
           <div class="part"><span class="label l-root">.</span><small>Root</small></div>
         </div>
-
-        <ul>
-          <li>Die <b>Root-Domain</b> bildet die oberste Ebene und wird durch den abschließenden Punkt dargestellt.</li>
-          <li>Unmittelbar darunter befindet sich die <b>Top-Level-Domain</b> <code>de</code>.</li>
-          <li><code>example</code> bildet die darunterliegende <b>Second-Level-Domain</b>.</li>
-          <li>Die Bezeichnung <code>support</code> stellt eine weitere untergeordnete Domain und somit eine <b>Subdomain</b> von <code>example.de</code> dar.</li>
-          <li><code>www</code> bezeichnet in diesem Beispiel den <b>Host</b> innerhalb dieser Domainstruktur.<sup><a href="#q3">[3]</a></sup></li>
-        </ul>
-        <p>Ein Domainname wird hinsichtlich seiner Hierarchie von rechts nach links betrachtet. Die rechts liegenden Bestandteile repräsentieren die höheren Ebenen des DNS-Namensraums, während die weiter links liegenden Labels zunehmend spezifische Bereiche oder Hosts bezeichnen. Dadurch kann die Position eines Namens innerhalb des gesamten DNS-Namensraums eindeutig beschrieben werden.</p>
+        <p>Der Name besteht aus mehreren Labels, die unterschiedliche Ebenen innerhalb des DNS-Namensraums repräsentieren.</p>
+        <p>Der abschließende Punkt kennzeichnet die Root-Domain. Die Bezeichnung <b><i>de</i></b> stellt die Top-Level-Domain dar, während <b><i>example</i></b> die Second-Level-Domain bildet. Unterhalb dieser Domain befindet sich die Subdomain <b><i>support</i></b>. Das Label <b><i>www</i></b> bezeichnet in diesem Beispiel einen Host innerhalb der Subdomain.</p>
       </div>
 
       <div class="subsection" id="baumstruktur">
         <h3>Baumstruktur des DNS-Namensraums</h3>
-        <p>Der DNS-Namensraum wird als <b>Baumstruktur</b> bezeichnet, da die einzelnen Ebenen hierarchisch miteinander verbunden sind und sich in weitere untergeordnete Bereiche verzweigen können. Ausgangspunkt des Baumes ist die <a href="#root-server">Root-Domain</a>. Unterhalb dieser befinden sich die verschiedenen <a href="#begriffe">Top-Level-Domains</a>. Eine Top-Level-Domain kann wiederum zahlreiche Domains enthalten, die ihrerseits in weitere Subdomains unterteilt werden können.</p>
+        <p>Der DNS-Namensraum wird als <b>Baumstruktur</b> bezeichnet, da seine einzelnen Bestandteile hierarchisch miteinander verbunden sind. Die Struktur besteht aus einer gemeinsamen Wurzel und mehreren untergeordneten Ebenen, die sich in weitere Bereiche verzweigen können.</p>
+        <p>Die oberste Ebene bildet die <b>Root-Domain</b>. Von dieser aus verzweigt sich der Namensraum in verschiedene Top-Level-Domains. Jede dieser Domains kann weitere untergeordnete Domains enthalten, die ihrerseits erneut unterteilt werden können. Auf diese Weise entsteht eine mehrstufige Hierarchie.</p>
+        <p>Innerhalb dieser Struktur wird zwischen <b>Knoten (Nodes)</b> und <b>Blättern (Leaves)</b> unterschieden. Ein Knoten bezeichnet eine Position innerhalb des DNS-Namensraums und kann weitere untergeordnete Knoten besitzen. Ein Blatt stellt dagegen einen Knoten dar, der keine weiteren untergeordneten Elemente enthält.</p>
+        <p>Die Baumstruktur ermöglicht eine dezentrale Verwaltung des DNS-Namensraums. Unterschiedliche Organisationen können für bestimmte Bereiche der Hierarchie verantwortlich sein, ohne den gesamten Namensraum verwalten zu müssen.</p>
+        <p>Ein wesentlicher Vorteil dieser Struktur ist ihre <b>Skalierbarkeit</b>. Neue Domains und Subdomains können innerhalb der bestehenden Hierarchie hinzugefügt werden, ohne dass die grundlegende Organisation des gesamten DNS-Namensraums verändert werden muss.<sup><a href="#q22">[22]</a></sup></p>
       </div>
 
       <div class="subsection" id="fqdn">
         <h3>Was ist ein FQDN?</h3>
-        <div class="uebersetzen" lang="ru">
-          <p><b>FQDN (Fully Qualified Domain Name)</b> - Это полный адрес компьютера или интернет хостинга в системе доменных имён (DNS). FQDN представляет собой уникальную текстовую метку, которая позволяет однозначно идентифицировать ресурс в глобальной сети.</p>
-          <h4>Структура полного доменного имени</h4>
-          <p><b>Корневой домен.</b><sup><a href="#q3">[3]</a></sup> Верхняя часть дерева, представляющая неименованный уровень; Иногда он отображается как две пустые кавычки (""), указывающие значение NULL. При использовании в доменном имени DNS оно указывается конечным периодом (.) для обозначения того, что имя находится на корневом или самом высоком уровне иерархии домена.<sup><a href="#q4">[4]</a></sup></p>
-          <p><b>Домен верхнего уровня (Top-Level Domain, TLD).</b> Имя, используемое для указания страны или региона или типа организации с помощью имени.</p>
-          <p>TLD может быть двух типов:</p>
-          <ul>
-            <li><b>географического:</b> указывает принадлежность домена к той или иной территории, обычно состоит из двух букв.</li>
-            <li><b>административного:</b> указывает тип организации, обычно состоит из трех букв.</li>
-          </ul>
-        </div>
-        <h4>FQDN-Aufbau</h4>
-        <p class="platzhalter">Platzhalter für Grafik zum FQDN-Aufbau <sup><a href="#q5">[5]</a></sup></p>
+        <p>Ein <b>Fully Qualified Domain Name (FQDN)</b> ist ein vollständig qualifizierter Domainname, der die eindeutige Position eines Hosts oder einer Domain innerhalb des DNS-Namensraums beschreibt.</p>
+        <p>Ein FQDN enthält sämtliche Bestandteile eines Domainnamens bis zur obersten Ebene der DNS-Hierarchie. Dadurch lässt sich ein bestimmter Name eindeutig innerhalb des gesamten DNS-Namensraums identifizieren.</p>
+        <p>Im Gegensatz zu einem einfachen Hostnamen, der lediglich einen einzelnen Rechner innerhalb eines bestimmten Netzwerks bezeichnet, enthält ein FQDN zusätzlich die übergeordneten Domainnamen.</p>
+        <p>Die einzelnen Bestandteile eines FQDN werden durch Punkte voneinander getrennt. In seiner vollständigen absoluten Schreibweise endet der FQDN mit einem Punkt, der die Root-Domain repräsentiert. In der alltäglichen Verwendung wird dieser abschließende Punkt häufig weggelassen.<sup><a href="#q23">[23]</a></sup></p>
       </div>
 
       <div class="subsection" id="begriffe">
-        <h3>Top-Level-Domain, Subdomain und Hostname</h3>
-        <p class="platzhalter">Platzhalter</p>
+        <h3>Bestandteile eines FQDN</h3>
+        <p><b>Root-Label (Root-Domain).</b> Das Root-Label bildet die oberste Ebene des DNS-Namensraums und stellt die Wurzel der gesamten DNS-Hierarchie dar. Es besitzt keine eigene textuelle Bezeichnung und wird deshalb als leeres Label dargestellt. In der vollständigen Schreibweise eines FQDN wird dieses durch einen abschließenden Punkt (<code>.</code>) gekennzeichnet. Im alltäglichen Gebrauch wird dieser Punkt häufig weggelassen.</p>
+        <p><b>Top-Level-Domain (TLD).</b> Die Top-Level-Domain befindet sich unmittelbar unterhalb der Root-Domain und bildet die höchste benannte Ebene des DNS-Namensraums. Bekannte Beispiele sind <code>.de</code>, <code>.com</code> und <code>.net</code>. Top-Level-Domains können beispielsweise geografischen Gebieten oder allgemeinen organisatorischen Bereichen zugeordnet sein.</p>
+        <p><b>Domain (Second-Level-Domain).</b> Die Second-Level-Domain befindet sich unmittelbar unterhalb einer Top-Level-Domain. Sie bildet zusammen mit der TLD einen Domainnamen, beispielsweise <code>ionos.de</code> oder <code>example.de</code>. Innerhalb dieser Domain können weitere untergeordnete Namen eingerichtet werden.</p>
+        <p><b>Subdomain.</b> Eine Subdomain bezeichnet einen untergeordneten Bereich einer bereits bestehenden Domain. Sie ermöglicht eine zusätzliche Gliederung des DNS-Namensraums. Subdomains sind optional und können zur Unterscheidung verschiedener Dienste oder organisatorischer Bereiche verwendet werden.</p>
+        <p><b>Hostname.</b> Der Hostname bezeichnet einen bestimmten Host innerhalb einer Domain. Er bildet in einem typischen Host-FQDN das am weitesten links stehende Label. In Verbindung mit den übergeordneten Domainnamen entsteht der vollständig qualifizierte Name des Hosts.<sup><a href="#q24">[24]</a></sup></p>
+
+        <h4>FQDN-Aufbau</h4>
+        <figure class="wide">
+          <img class="zoom" src="bilder/fqdn-aufbau.png" alt="FQDN-Aufbau">
+          <figcaption>Abb. 2: FQDN-Aufbau. Quelle: IONOS Digital Guide <a href="#q24">[24]</a></figcaption>
+        </figure>
       </div>
 
       <div class="subsection" id="root-server">
         <h3>Was sind Root-Server?</h3>
-        <p>Die <b>Root-Server</b> stellen DNS-Informationen der <b>Root-Zone</b> bereit und bilden damit einen Bestandteil der technischen Infrastruktur an der Spitze der <a href="#hierarchie">DNS-Hierarchie</a>. Die Root-Zone enthält insbesondere Informationen darüber, welche Nameserver für die jeweiligen <a href="#begriffe">Top-Level-Domains</a> zuständig sind. Root-Server enthalten daher nicht die IP-Adressen sämtlicher Hosts oder Webseiten des Internets.</p>
-        <p>Bei einer <a href="#aufloesung">DNS-Namensauflösung</a> können die Informationen der Root-Zone genutzt werden, um die Suche in Richtung der zuständigen Top-Level-Domain fortzusetzen. Für einen Namen innerhalb der Top-Level-Domain <code>.de</code> liefern die Root-Server dementsprechend die notwendigen Informationen über die für diese Top-Level-Domain zuständigen Nameserver. Die eigentlichen Informationen über einen konkreten Host befinden sich auf nachgeordneten Ebenen des DNS-Systems.<sup><a href="#q6">[6]</a></sup></p>
+        <p><b>Root-Server</b> sind DNS-Nameserver, die Informationen über die Root-Zone des Domain Name Systems bereitstellen. Sie bilden einen wesentlichen Bestandteil der technischen Infrastruktur des hierarchischen DNS-Namensraums.</p>
+        <p>Die Root-Zone befindet sich auf der obersten Ebene der DNS-Hierarchie und enthält insbesondere Informationen über die zuständigen Nameserver der verschiedenen Top-Level-Domains.</p>
+        <p>Die Aufgabe der Root-Server besteht darin, Anfragen nach Domainnamen mithilfe dieser Informationen an die entsprechenden Bereiche der DNS-Hierarchie zu verweisen.</p>
+        <p>Root-Server speichern dabei nicht die IP-Adressen sämtlicher Hosts oder Webseiten des Internets. Stattdessen stellen sie Informationen bereit, anhand derer die zuständigen Nameserver der jeweiligen Top-Level-Domains ermittelt werden können.<sup><a href="#q25">[25]</a></sup></p>
       </div>
     </section>
 
     <!-- ===================== Namensauflösung ===================== -->
     <section class="chapter accent-2" id="aufloesung">
-      <h2><span class="badge"></span>Namensauflösung</h2>
+      <h2><span class="badge"></span>Wie findet dein Browser die richtige IP-Adresse?</h2>
 
       <div class="subsection" id="funktionsweise">
-        <h3>Wie funktioniert der Dienst?</h3>
-        <div class="uebersetzen" lang="ru">
-          <p>Процесс работы начинается с отправки устройством запроса на ближайший DNS сервер (<a href="#resolver">рекурсивный резолвер</a>). Сервер возвращает запрос браузеру, если знает нужный IP адрес.</p>
-        </div>
-        <p class="platzhalter">Platzhalter</p>
+        <h3>Wie funktioniert der DNS-Dienst?</h3>
+        <p>Das Domain Name System (DNS) hilft deinem Browser, zu einem Namen wie hb.itslearning.com die passende IP-Adresse zu finden. Mit dieser Adresse kann sich der Browser mit dem Webserver verbinden.</p>
+        <p>Stell dir vor, du öffnest itslearning im Browser. Auf deinem Gerät gibt es weder einen passenden Eintrag in der <a href="#hosts-datei">Hosts-Datei</a> noch eine gespeicherte Antwort im Cache, also im Zwischenspeicher. Wenn auch der <a href="#resolver">DNS-Resolver</a> noch keine passenden Informationen gespeichert hat, läuft die Suche vereinfacht so ab:<sup><a href="#q26">[26]</a></sup></p>
+        <ol>
+          <li>Dein Gerät fragt den DNS-Resolver nach der IP-Adresse von hb.itslearning.com.</li>
+          <li>Der Resolver fragt einen <a href="#root-server">Root-Nameserver</a>. Dieser sagt ihm, welche Nameserver für die Endung .com zuständig sind.</li>
+          <li>Der Resolver fragt einen .com-Nameserver. Dieser verweist ihn an die Nameserver, die für itslearning.com zuständig sind.</li>
+          <li>Ein autoritativer Nameserver, also ein Server, der die DNS-Einträge für die Domain verwaltet, liefert den passenden Eintrag. Das kann zum Beispiel ein <a href="#eintragstypen">A-Eintrag</a> mit einer IPv4-Adresse sein. Der Resolver gibt die Antwort an dein Gerät zurück. Danach kann sich dein Browser mit dem Webserver verbinden.<sup><a href="#q27">[27]</a></sup></li>
+        </ol>
+        <figure class="wide">
+          <img class="zoom" src="bilder/dns-aufloesung-cloudflare.png" alt="Was ist DNS?">
+          <figcaption>Abb. 3: Was ist DNS? Quelle: <a href="#q28">[28]</a></figcaption>
+        </figure>
       </div>
 
       <div class="subsection" id="resolver">
-        <h3>Was ist ein Resolver? (iterativ und rekursiv)</h3>
+        <h3>Was ist ein DNS-Resolver?</h3>
+        <p>Ein DNS-Resolver sucht für dein Gerät nach der passenden IP-Adresse. Hat er die Antwort schon im Cache, kann er sie direkt zurückgeben. Sonst fragt er bei anderen DNS-Servern nach.</p>
+      </div>
+
+      <div class="subsection" id="rekursiv-iterativ">
+        <h3>Was bedeutet rekursiv und iterativ?</h3>
         <!-- Bild steht rechts, der Text fließt links daran vorbei. Klick auf das Bild vergrößert es. -->
         <figure class="float-right">
-          <img class="zoom" src="bilder/dns-aufloesung-rekursiv-iterativ.png" alt="Diagramm: rekursive und iterative DNS-Auflösung zwischen Client, DNS-Server, Root-Server, .com-TLD-Server und example.com-Server">
-          <figcaption>Abb. 1: Rekursive (oben) und iterative (unten) DNS-Auflösung. Quelle: Kursmaterial itslearning</figcaption>
+          <img class="zoom" src="bilder/dns-aufloesung-rekursiv-iterativ.png" alt="Rekursive und iterative DNS-Auflösung">
+          <figcaption>Abb. 4: Rekursive und iterative DNS-Auflösung. Quelle: Kursmaterial itslearning</figcaption>
         </figure>
-        <!-- Lorem ipsum ist nur Platzhaltertext, durch eigenen Text ersetzen -->
-        <p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
-        <p class="lorem">Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
-        <p class="lorem">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</p>
-        <p class="lorem">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.</p>
-        <p class="lorem">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.</p>
+        <p><b>Rekursiv:</b> Der Resolver sucht für dich. Dein Gerät stellt eine Anfrage und bekommt eine endgültige Antwort. Das kann die IP-Adresse sein, die Auskunft, dass es keinen passenden Eintrag gibt, oder eine Fehlermeldung.</p>
+        <p><b>Iterativ:</b> Wer fragt, folgt den Hinweisen selbst. Ein Nameserver gibt eine Antwort, wenn er sie hat. Er kann aber auch auf einen anderen Nameserver verweisen. Dann fragt der Resolver dort weiter.</p>
       </div>
 
       <div class="subsection" id="hosts-datei">
-        <h3>Aufgabe der „hosts“-Datei im OS</h3>
-        <p class="platzhalter">Platzhalter</p>
+        <h3>Welche Aufgabe hat die Hosts-Datei im Betriebssystem?</h3>
+        <p>Die Hosts-Datei ist eine Textdatei auf deinem Rechner. Sie ordnet Hostnamen direkt einer IP-Adresse zu. Findet das Betriebssystem dort einen passenden Eintrag und verwendet ihn, muss es keinen DNS-Server fragen. Die Änderung gilt nur auf diesem Rechner. Öffentliche DNS-Einträge bleiben unverändert.<sup><a href="#q29">[29]</a> <a href="#q30">[30]</a></sup></p>
+        <p>Beispiel: Mit der Zeile <code>127.0.0.1 app.example.test</code> zeigt der Name app.example.test auf deinen eigenen Rechner. So kannst du eine Web-App, die auf deinem Rechner läuft, unter einem Namen testen, ohne einen DNS-Eintrag anzulegen.<sup><a href="#q31">[31]</a></sup></p>
+        <p>Typische Speicherorte: Unter Windows findest du die Datei unter <code>C:\Windows\System32\drivers\etc\hosts</code>, unter Linux und macOS unter <code>/etc/hosts</code>.</p>
+        <p>Gut zu wissen: Unter Linux kannst du in <code>/etc/nsswitch.conf</code> festlegen, in welcher Reihenfolge das System nach einem Hostnamen sucht, zum Beispiel zuerst in der Hosts-Datei und danach im DNS.<sup><a href="#q32">[32]</a></sup></p>
       </div>
 
       <div class="subsection" id="wildcard">
         <h3>Was ist ein Wildcard-Eintrag?</h3>
-        <p class="platzhalter">Platzhalter</p>
+        <p>Ein Wildcard-Eintrag ist ein DNS-Eintrag mit einem Sternchen <code>*</code> als Platzhalter, zum Beispiel <code>*.itslearning.com</code>. Er kann als Standardantwort für passende Subdomains dienen, die nicht einzeln im DNS angelegt sind. Ein eigener Eintrag hat Vorrang. Die Hauptdomain itslearning.com selbst wird vom Sternchen nicht erfasst.<sup><a href="#q33">[33]</a></sup></p>
+        <p>Beispiel mit ausgedachten DNS-Einträgen: Angenommen, <code>*.itslearning.com</code> zeigt auf 192.0.2.10 und hb.itslearning.com hat einen eigenen Eintrag mit 192.0.2.20. Dann ergibt sich Folgendes:<sup><a href="#q33">[33]</a></sup></p>
+        <table class="wiki">
+          <thead><tr><th>Abgefragter Name</th><th>Ergebnis</th></tr></thead>
+          <tbody>
+            <tr><td>test.itslearning.com</td><td>192.0.2.10 über den Wildcard-Eintrag</td></tr>
+            <tr><td>hb.itslearning.com</td><td>192.0.2.20 über den eigenen Eintrag</td></tr>
+            <tr><td>itslearning.com</td><td>Keine Adresse aus dem Wildcard-Eintrag. Dafür braucht die Hauptdomain einen eigenen Eintrag.</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -485,36 +501,93 @@
     <section class="chapter accent-3" id="eintraege">
       <h2><span class="badge"></span>DNS-Eintragstypen (Resource Records)</h2>
 
+      <div class="subsection" id="zonendateien">
+        <h3>DNS-Zonendateien</h3>
+        <p>Autoritative DNS-Server werden mit Zonendateien konfiguriert. Eine Zonendatei bildet meistens eine ganze Domäne ab. Zonendateien enthalten DNS-Einträge. Sie folgen einem Textformat mit den Werten “Name”, “Time to Live”, “Class” und “RDATA”.</p>
+        <pre><code>&lt;Name&gt;   &lt;TTL&gt;   &lt;Class&gt;   &lt;Type&gt;   &lt;RDATA&gt;
+www      3600    IN         A       192.0.2.10</code></pre>
+        <p>Jede Zonendatei beinhaltet einen SOA-Eintrag (Start of Authority). Dieser Eintrag wird benötigt, damit andere DNS-Server, welche diese Zonendatei kopieren, wissen, welcher Server der autoritative ist und wie oft sie verglichen werden müssen. Verglichen wird der “Serial”-Wert, welcher bei jeder Änderung des Eintrags erhöht werden muss.</p>
+        <pre><code>@ IN SOA ns1.example.com. email.example.com. (
+         2026120801 ; Serial
+         7200       ; Refresh  (2 Stunden)
+         3600       ; Retry    (1 Stunde)
+         1209600    ; Expire   (14 Tage)
+         3600 )     ; Minimum  (1 Stunde)</code></pre>
+      </div>
+
       <div class="subsection" id="eintragstypen">
-        <h3>Übersicht der Eintragstypen</h3>
-        <p class="platzhalter">Platzhalter</p>
-        <table class="wiki">
-          <thead><tr><th>Typ</th><th>Bedeutung</th><th>Beispiel</th></tr></thead>
-          <tbody>
-            <tr><td>A</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-            <tr><td>CNAME</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-            <tr><td>HINFO</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-            <tr><td>MX</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-            <tr><td>NS</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-            <tr><td>PTR</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-            <tr><td>SOA</td><td class="ph">Platzhalter</td><td class="ph">Platzhalter</td></tr>
-          </tbody>
-        </table>
+        <h3>DNS-Eintragstypen</h3>
+
+        <h4 class="record-type">A</h4>
+        <p>Der A-Eintrag verknüpft einen Namen mit einer IP-Adresse. Für diesen Eintrag ist die RDATA-Variable eine IPv4-Adresse.</p>
+        <pre><code>www.example.com     IN  A   192.0.2.10</code></pre>
+
+        <h4 class="record-type">AAAA</h4>
+        <p>Der AAAA-Eintrag ist das Äquivalent für IPv6 zum A-Eintrag. Das RDATA-Argument des Eintrages beschreibt eine IPv6-Adresse.</p>
+        <pre><code>www.example.com 3600 IN AAAA 2001:db8::1</code></pre>
+
+        <h4 class="record-type">CNAME</h4>
+        <p>Der CNAME-Eintrag wird für Aliase verwendet. Mit ihm kann ein Name als Verweis auf einen anderen zeigen.</p>
+        <pre><code>www.example.com     IN  A      192.0.2.10
+example2.com    IN  CNAME  www.example.com.</code></pre>
+
+        <h4 class="record-type">HINFO</h4>
+        <p>Der HINFO-Eintrag vergibt Metadaten zur CPU und zum Betriebssystem eines Hosts.</p>
+        <pre><code>server1   IN  HINFO  "INTEL-X86_64"  "LINUX"</code></pre>
+
+        <h4 class="record-type">MX</h4>
+        <p>Der MX-Eintrag gibt an, welcher E-Mail-Server in einer Domäne für die Verarbeitung von E-Mails zuständig ist. Das RDATA-Argument besteht aus der Priorität und dem Hostnamen.</p>
+        <pre><code>@       IN  MX  10  mail.example.com.
+@       IN  MX  20  backup-mail.example.com.</code></pre>
+
+        <h4 class="record-type">NS</h4>
+        <p>NS-Einträge verwalten, welcher DNS-Server autoritativ für eine Zone ist. Mit ihnen kann an andere Nameserver delegiert werden.</p>
+        <pre><code>@       IN  NS  ns1.example.com.
+@       IN  NS  ns2.example.com.</code></pre>
+
+        <h4 class="record-type">PTR</h4>
+        <p>Der PTR-Eintrag wird verwendet, um eine IP-Adresse zu einem Namen aufzulösen. Als Name wird die umgedrehte IP-Adresse verwendet, mit “.in-addr.arpa” als angehängter Domain.</p>
+        <pre><code>mail.example.com.    3600    IN    A    192.0.2.50
+50.2.0.192.in-addr.arpa.    3600    IN    PTR    mail.example.com.</code></pre>
       </div>
     </section>
 
     <!-- ===================== Einrichtung ===================== -->
     <section class="chapter accent-6" id="einrichtung">
-      <h2><span class="badge"></span>Einrichtung in der Praxis</h2>
+      <h2><span class="badge"></span>Host als DNS-Client konfigurieren</h2>
 
       <div class="subsection" id="cisco-router">
-        <h3>DNS-Dienst auf einem Cisco-Router einrichten</h3>
-        <p class="platzhalter">Platzhalter</p>
-        <pre><code>! Platzhalter für Konfigurationsbefehle</code></pre>
+        <h3>Cisco-Router</h3>
+        <p>Für die Konfiguration an einem Cisco-Router muss man sich zuerst in die Konfiguration bewegen.</p>
+        <pre><code>Router&gt; enable
+Router# conf t</code></pre>
+        <p>In der Konfiguration kann nun der Domain Lookup aktiviert werden. In den meisten Fällen ist dies standardmäßig schon der Fall. Daraufhin kann mit dem “ip name-server”-Befehl die Adresse des DNS-Servers angegeben werden.</p>
+        <pre><code>Router(config)# ip domain-lookup
+Router(config)# ip name-server 192.168.1.2</code></pre>
+        <p>Zuletzt muss die neue Konfiguration noch gespeichert werden.</p>
+        <pre><code>Router(config)# exit
+Router# wr</code></pre>
       </div>
+
       <div class="subsection" id="windows-client">
-        <h3>DNS-Server auf einem Windows-Computer einstellen</h3>
-        <p class="platzhalter">Platzhalter</p>
+        <h3>Windows</h3>
+        <p>Um DNS auf einem Windows-Endgerät zu konfigurieren, muss zuerst die “Ethernet”-Konfiguration geöffnet werden. Suche hierfür “Ethernet” in der Windows-Suche. Klicke dann auf “Ethernet settings”.</p>
+        <p>In den Einstellungen drücke auf den “Edit”-Knopf neben der “DNS Server assignment”-Option.</p>
+        <figure class="wide">
+          <img class="zoom" src="bilder/windows-ethernet-dns-bearbeiten.png" alt="Ethernet-Einstellungen">
+          <figcaption>Abb. 5: Ethernet-Einstellungen</figcaption>
+        </figure>
+        <!-- Text links vertikal mittig neben dem Bild -->
+        <div class="media-row">
+          <div class="media-text">
+            <p>Dies öffnet das Konfigurationsmenü für DNS an der Schnittstelle. Hier musst du mehrere Aspekte konfigurieren. Zuerst (#1) setze die Einstellung “Automatic” auf “Manual”. Aktiviere daraufhin entweder IPv4 oder IPv6 (#2), je nachdem, welche Adresse verwendet werden soll.</p>
+            <p>Dies öffnet dann eine weitere Konfiguration. Gib hier nun die IP-Adresse des Servers ein (#3). Daraufhin speichere deine Einstellung (#4).</p>
+          </div>
+          <figure class="side">
+            <img class="zoom" src="bilder/windows-dns-einstellungen.png" alt="DNS-Einstellungen">
+            <figcaption>Abb. 6: DNS-Einstellungen</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -544,25 +617,50 @@
       </div>
     </section>
 
+    <!-- ===================== KI-Hinweis ===================== -->
+    <section class="chapter accent-1" id="ki-hinweis">
+      <h2><span class="badge"></span>Hinweis zur KI-Nutzung</h2>
+      <p>Diese Webseite ist mit dem KI-Modell “Claude Opus 5.5” generiert. Der Inhalt ist handgeschrieben, wurde aber von KI auf Grammatik und Rechtschreibung überprüft.</p>
+    </section>
+
     <!-- ===================== Quellen ===================== -->
     <section class="chapter accent-1" id="quellen">
       <h2><span class="badge"></span>Quellen</h2>
       <ol class="sources">
-        <li id="q1">RFC 1034: Domain Names, Concepts and Facilities. <a href="https://www.rfc-editor.org/rfc/rfc1034.txt" target="_blank" rel="noopener">https://www.rfc-editor.org/rfc/rfc1034.txt</a></li>
-        <li id="q2">YouTube-Video zu DNS-Grundlagen. <a href="https://youtu.be/3KCWrFLfM8w" target="_blank" rel="noopener">https://youtu.be/3KCWrFLfM8w</a></li>
-        <li id="q3">Yandex Cloud, Glossar: FQDN. <a href="https://yandex.cloud/ru/docs/glossary/fqdn" target="_blank" rel="noopener">https://yandex.cloud/ru/docs/glossary/fqdn</a></li>
-        <li id="q4">Microsoft Learn: DNS-Architektur. <a href="https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture" target="_blank" rel="noopener">https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture</a></li>
-        <li id="q5">IONOS Digital Guide: FQDN. <a href="https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/" target="_blank" rel="noopener">https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/</a></li>
-        <li id="q6">ICANN OCTO-010. <a href="https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf" target="_blank" rel="noopener">https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf</a></li>
+        <li id="q1">YouTube-Video zu DNS-Grundlagen. <a href="https://youtu.be/3KCWrFLfM8w?si=T_ymcSXvBenOvPsw" target="_blank" rel="noopener">https://youtu.be/3KCWrFLfM8w?si=T_ymcSXvBenOvPsw</a></li>
+        <li id="q2">GeeksforGeeks: Domain Name System (DNS) in Application Layer. <a href="https://www.geeksforgeeks.org/computer-networks/domain-name-system-dns-in-application-layer/" target="_blank" rel="noopener">https://www.geeksforgeeks.org/computer-networks/domain-name-system-dns-in-application-layer/</a></li>
+        <li id="q3">IBM Think: Was ist DNS? <a href="https://www.ibm.com/de-de/think/topics/dns" target="_blank" rel="noopener">https://www.ibm.com/de-de/think/topics/dns</a></li>
+        <li id="q4">RFC 1035 (rfcinfo.com). <a href="https://rfcinfo.com/de/rfc-1035/technical-guide/" target="_blank" rel="noopener">https://rfcinfo.com/de/rfc-1035/technical-guide/</a></li>
+        <li id="q5">RFC 1034 (rfcinfo.com). <a href="https://rfcinfo.com/de/rfc-1034/" target="_blank" rel="noopener">https://rfcinfo.com/de/rfc-1034/</a></li>
+        <li id="q6">INWX Knowledge Base: Was ist DNS-Cache und wie kann ich ihn löschen? <a href="https://kb.inwx.com/de-de/3-nameserver/205-was-ist-dns-cache-und-wie-kann-ich-ihn-loschen" target="_blank" rel="noopener">https://kb.inwx.com/de-de/3-nameserver/205-was-ist-dns-cache-und-wie-kann-ich-ihn-loschen</a></li>
+        <li id="q7">RFC 1034: Domain Names, Concepts and Facilities. <a href="https://www.rfc-editor.org/rfc/rfc1034.txt" target="_blank" rel="noopener">https://www.rfc-editor.org/rfc/rfc1034.txt</a></li>
+        <li id="q8">History of Domain Names: HOST, the history of domain names. <a href="https://historyofdomainnames.com/host-the-history-of-domain-names/" target="_blank" rel="noopener">https://historyofdomainnames.com/host-the-history-of-domain-names/</a></li>
+        <li id="q9">Kinsta: Cloudflare-Marktanteil. <a href="https://kinsta.com/de/cloudflare-marktanteil/" target="_blank" rel="noopener">https://kinsta.com/de/cloudflare-marktanteil/</a></li>
+        <li id="q10">Amazon Route 53. <a href="https://aws.amazon.com/route53/" target="_blank" rel="noopener">https://aws.amazon.com/route53/</a></li>
+        <li id="q11">Cloudflare DNS. <a href="https://www.cloudflare.com/de-de/products/dns/" target="_blank" rel="noopener">https://www.cloudflare.com/de-de/products/dns/</a></li>
+        <li id="q12">Akamai Edge DNS. <a href="https://www.akamai.com/products/edge-dns" target="_blank" rel="noopener">https://www.akamai.com/products/edge-dns</a></li>
+        <li id="q13">Microsoft Security Intelligence: Win32/Mydoom. <a href="https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?name=Win32%2fMydoom" target="_blank" rel="noopener">https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?name=Win32%2fMydoom</a></li>
+        <li id="q14">Radware DDoSPedia: MyDoom. <a href="https://www.radware.com/security/ddos-knowledge-center/ddospedia/mydoom/" target="_blank" rel="noopener">https://www.radware.com/security/ddos-knowledge-center/ddospedia/mydoom/</a></li>
+        <li id="q15">RFC 8310 (rfcinfo.com). <a href="https://rfcinfo.com/rfc-8310/" target="_blank" rel="noopener">https://rfcinfo.com/rfc-8310/</a></li>
+        <li id="q16">RFC 7858 (rfcinfo.com). <a href="https://rfcinfo.com/rfc-7858/" target="_blank" rel="noopener">https://rfcinfo.com/rfc-7858/</a></li>
+        <li id="q17">IT-Administrator Lexikon: DNS over TLS. <a href="https://www.it-administrator.de/lexikon/dns_over_tls.html" target="_blank" rel="noopener">https://www.it-administrator.de/lexikon/dns_over_tls.html</a></li>
+        <li id="q18">Wikipedia: DNS over TLS. <a href="https://de.wikipedia.org/wiki/DNS_over_TLS" target="_blank" rel="noopener">https://de.wikipedia.org/wiki/DNS_over_TLS</a></li>
+        <li id="q19">Wikipedia: DNS over HTTPS. <a href="https://de.wikipedia.org/wiki/DNS_over_HTTPS" target="_blank" rel="noopener">https://de.wikipedia.org/wiki/DNS_over_HTTPS</a></li>
+        <li id="q20">Wikipedia: Domain Name System Security Extensions. <a href="https://de.wikipedia.org/wiki/Domain_Name_System_Security_Extensions" target="_blank" rel="noopener">https://de.wikipedia.org/wiki/Domain_Name_System_Security_Extensions</a></li>
+        <li id="q21">RFC 1034 (IETF Datatracker). <a href="https://datatracker.ietf.org/doc/html/rfc1034.html" target="_blank" rel="noopener">https://datatracker.ietf.org/doc/html/rfc1034.html</a></li>
+        <li id="q22">Microsoft Learn: DNS-Architektur. <a href="https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture" target="_blank" rel="noopener">https://learn.microsoft.com/ru-ru/windows-server/networking/dns/dns-architecture</a></li>
+        <li id="q23">Yandex Cloud, Glossar: FQDN. <a href="https://yandex.cloud/ru/docs/glossary/fqdn" target="_blank" rel="noopener">https://yandex.cloud/ru/docs/glossary/fqdn</a></li>
+        <li id="q24">IONOS Digital Guide: FQDN. <a href="https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/" target="_blank" rel="noopener">https://www.ionos.de/digitalguide/domains/domainverwaltung/fqdn-fully-qualified-domain-name/</a></li>
+        <li id="q25">ICANN OCTO-010. <a href="https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf" target="_blank" rel="noopener">https://www.icann.org/en/system/files/files/octo-010-06may20-en.pdf</a></li>
+        <li id="q26">Cloudflare Learning: Was ist DNS? <a href="https://www.cloudflare.com/de-de/learning/dns/what-is-dns/" target="_blank" rel="noopener">https://www.cloudflare.com/de-de/learning/dns/what-is-dns/</a> (abgerufen am 09.12.2026)</li>
+        <li id="q27">Cloudflare Learning: DNS-Servertypen. <a href="https://www.cloudflare.com/de-de/learning/dns/dns-server-types/" target="_blank" rel="noopener">https://www.cloudflare.com/de-de/learning/dns/dns-server-types/</a> (abgerufen am 09.12.2026)</li>
+        <li id="q28">Cloudflare: Abbildung “What is DNS”. <a href="https://cf-assets.www.cloudflare.com/slt3lc6tev37/5exJlPlwAT2kQCITQhrIi9/1f771294e218b64c0490e83968075766/what_is_dns.png" target="_blank" rel="noopener">https://cf-assets.www.cloudflare.com/slt3lc6tev37/5exJlPlwAT2kQCITQhrIi9/1f771294e218b64c0490e83968075766/what_is_dns.png</a> (abgerufen am 09.12.2026)</li>
+        <li id="q29">Microsoft Learn: PowerToys Hosts File Editor. <a href="https://learn.microsoft.com/de-de/windows/powertoys/hosts-file-editor" target="_blank" rel="noopener">https://learn.microsoft.com/de-de/windows/powertoys/hosts-file-editor</a> (abgerufen am 09.12.2026)</li>
+        <li id="q30">NinjaOne: Bearbeitung der Hosts-Datei. <a href="https://www.ninjaone.com/de/blog/bearbeitung-der-hosts-datei/" target="_blank" rel="noopener">https://www.ninjaone.com/de/blog/bearbeitung-der-hosts-datei/</a> (abgerufen am 09.12.2026)</li>
+        <li id="q31">VMHeaven: Hosts-Datei. <a href="https://vmheaven.io/de/blog/guides/hosts-file" target="_blank" rel="noopener">https://vmheaven.io/de/blog/guides/hosts-file</a> (abgerufen am 09.12.2026)</li>
+        <li id="q32">Linux man page: nsswitch.conf(5). <a href="https://www.man7.org/linux/man-pages/man5/nsswitch.conf.5.html" target="_blank" rel="noopener">https://www.man7.org/linux/man-pages/man5/nsswitch.conf.5.html</a> (abgerufen am 09.12.2026)</li>
+        <li id="q33">Cloudflare Docs: Wildcard DNS records. <a href="https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/" target="_blank" rel="noopener">https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/</a> (abgerufen am 09.12.2026)</li>
       </ol>
-      <div class="subsection" id="weiterfuehrend">
-        <h3>Weiterführende Links</h3>
-        <ul class="sources">
-          <li><a href="https://de.wikipedia.org/wiki/Domain_Name_System" target="_blank" rel="noopener">Wikipedia: Domain Name System</a></li>
-          <li><a href="https://youtu.be/kOQVqQUqorU" target="_blank" rel="noopener">https://youtu.be/kOQVqQUqorU</a></li>
-          <li><a href="https://youtu.be/89QFk09zlUg" target="_blank" rel="noopener">https://youtu.be/89QFk09zlUg</a></li>
-        </ul>
-      </div>
     </section>
    </div>
   </main>
